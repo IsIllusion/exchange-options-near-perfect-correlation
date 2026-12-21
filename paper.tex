@@ -1,0 +1,759 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[left=26mm,right=26mm,top=24mm,bottom=25mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amsthm,booktabs,graphicx,array,tabularx,enumitem}
+\usepackage{newtxtext,newtxmath,microtype}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
+\usepackage{titlesec,needspace}
+\usepackage[hidelinks,
+pdftitle={Exchange Options near Perfect Correlation},
+pdfauthor={IsIllusion},
+pdfsubject={Relative pricing error, a cubic convergence condition and its limits}]{hyperref}
+\pagestyle{plain}
+\titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .3ex minus .2ex}{1.0ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .3ex minus .1ex}{.75ex}
+\setlength{\parskip}{2.7pt plus 0.5pt minus .4pt}
+\setlength{\parindent}{1em}
+\setlist{leftmargin=1.7em,topsep=3pt,itemsep=2pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.13}
+\newtheoremstyle{main}{7pt}{7pt}{\normalfont}{}{\bfseries}{.}{.55em}{}
+\theoremstyle{main}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathcal N}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\CB}{C_{\rm G}}
+\newcommand{\KG}{K_{\rm G}}
+\newcommand{\rat}{\mathcal R_n}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\topic}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\sep}{\hspace{.8em}}
+\raggedbottom
+\setlength{\emergencystretch}{1.3em}
+\allowdisplaybreaks[1]
+\widowpenalty=8000 \clubpenalty=8000
+
+\title{Exchange Options near Perfect Correlation}
+\newcommand{\papersubtitle}{Relative pricing error, a cubic convergence condition and its limits}
+\author{\href{https://github.com/IsIllusion}{IsIllusion}}
+\date{21 December 2026}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begingroup
+  \centering
+  \setlength{\parskip}{0pt}%
+  {\fontsize{20}{24}\selectfont\bfseries \@title\par}
+  \vspace{6pt}
+  {\large\itshape \papersubtitle\par}
+  \vspace{11pt}
+  \ifx\@author\@empty\else{\normalsize\@author\par}\vspace{4pt}\fi
+  {\small Working paper\enspace\textperiodcentered\enspace\@date\par}
+  \endgroup
+  \vspace{8pt}}
+\makeatother
+
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent
+An exchange option can become nearly worthless as correlation approaches one. In that case a small absolute pricing error gives little information about the accuracy of a tree. We study a martingale tree whose two signs disagree with probability \(q=(1-\rho)/2\) per step. Around the forward, a Gaussian plus a scaled difference of Poisson counts approximates the entire price curve. Relative convergence on every bounded interval of standardised strikes holds exactly when \(\eta/(1+nq)\to0\), where \(\eta\) is the variance share of disagreeing steps. For a fixed positive log strike and a squared volatility gap of order at most \(q\), relative convergence holds exactly when \(nq^3\to\infty\). We derive the boundary constant twice and prove divergence beyond the boundary. A second route to relative accuracy appears for moving strikes below one jump. We give its logarithmic scale and a single criterion covering both routes. A rotation preserving the log covariance changes the fourth cumulant and invalidates a universal cubic rule. Independent finite sums and annual exchange-rate calibrations illustrate the size and sign of the errors.
+\par\medskip
+\noindent\textit{Keywords}\quad Exchange options, lattice convergence, precise deviations, Skellam distribution\par
+\noindent\textit{JEL classification}\quad C63, G13 \qquad \textit{MSC 2020}\quad 91G60, 60F10, 60F05
+\end{abstract}
+\section{Introduction}
+Consider two positions with nearly identical exposures. A discretisation can reproduce the variance of their log-price difference exactly while allocating most of that variance to events that seldom occur. An at-the-money option then sees too little movement on most paths. Farther out of the money, a single uncommon move may have a value that a Gaussian model assigns to many small moves. The direction of the pricing error can reverse within a single standard deviation of the forward.
+
+We ask how many time steps are needed for the price \emph{ratio} to converge to one as correlation tends to one. The answer depends on the strike, the volatility gap and how the covariance is implemented. For equal volatilities the local requirement is \(nq\to\infty\). For a fixed out-of-the-money call on the same tree it is \(nq^3\to\infty\). For example, \(q=n^{-1/2}\) gives an accurate local curve and a divergent price ratio at every fixed positive log strike. Both out-of-the-money prices still vanish.
+
+The exponent three has a familiar probabilistic origin. The effective number of rare moves is \(nq\), and the fourth cumulant becomes visible at a standardised strike of order \((nq)^{1/4}\). A fixed strike is of order \(q^{-1/2}\) in standard deviations. Equating the two scales gives the boundary. Proving necessity requires controlling regimes in which a fourth-order expansion itself fails.
+
+
+\section{Relation to earlier results}\label{sec:prior}
+\topic{Multivariate trees.}
+Margrabe \cite{mar} gives the continuous benchmark. Boyle, Evnine and Gibbs \cite{beg} develop multivariate binomial valuation. Gamba and Trigeorgis \cite{gt} change the basis of the risk factors, and Kao, Lyuu and Wen \cite{klw} study a lattice accommodating a broad correlation range. Feasibility of transition probabilities and preservation of covariance do not determine relative accuracy at a vanishing price. We specify our branch law explicitly. We do not identify it with every implementation of those algorithms.
+
+\topic{Convergence of option prices.}
+Chang and Palmer \cite{cp} analyse convergence in binomial models. Bock \cite[Sec.~3.4.2, following (3.12)]{bock} treats triangular arrays with covariance converging to a positive-definite matrix in the cited result. In our original coordinates that limit is singular along a balanced path. Standardising the spread restores its variance but introduces jumps of size \(g/w\) before time scaling. In the equal-volatility reduction the two outer trinomial probabilities vanish. This violates the positive lower bound on each branch in Leduc and Palmer \cite[Sec.~3, H1]{lp}. A fixed-model absolute error expansion cannot by itself settle the ratio to an exponentially small price.
+
+\topic{Local limits and the sign of the error.}
+Muhle-Karbe and Nutz \cite[Thm.~3.1]{mn} identify local Gaussian call limits and the role of the first absolute moment in small time. The count difference has the classical Skellam law \cite{sk}. Gan and Kolaczyk \cite{gan} develop bounds for approximating differences of counts by this law. For a symmetric infinitely divisible law of finite variance, the strict absolute-moment inequality against a Gaussian is already available from Klebanov, Kakosyan and Volchenkova \cite[Thms.~1.5 and 3.1]{kkv}. We give its short special-case proof. Our local result combines a uniform coupling, a strike curve and a converse expressed in the original tree parameters.
+
+\topic{Precise deviations.}
+Exponential tilting and sharp tail estimates have a long history \cite{cs}. D\"oring, Jansen and Schubert \cite[Thm.~2.1 and App.~A]{djs} explain the Cram\'er--Petrov correction. F\'eray, M\'eliot and Nikeghbali \cite[Thm.~4.3, Prop.~4.14 and (21)]{fmn} identify the normality zone and its boundary multiplier. Section~\ref{sec:independent} shows explicitly how their theorem recovers our finite boundary, including the constant. Gao and Zhu \cite[Prop.~11(ii)]{gz} already treat functions of the excess in a mod-\(\phi\) setting, with a convergence-speed assumption and a fixed test function. Here the exponential payoff changes with the row and parameter convergence may be arbitrarily slow.
+
+\topic{Payoffs and lattice effects.}
+Carr and Madan \cite{cm} use an independent exponential under the share measure to represent a call by a tail probability. Huang and Oosterlee \cite[Sec.~6]{ho} derive lattice saddlepoint approximations for positive-part expectations. A fixed-law expansion needs additional control here because the step probabilities, the strike and the tilt can change together. Lemma~\ref{lem:pay} gives a sufficient error bound on the scale sampled by the payoff.
+
+\topic{Options outside the central region.}
+Friz, Gerhold and Pinter \cite[Thms.~2.5, 6.2--6.3]{fgp} give moderate-deviation call asymptotics. Their refined density-based result and their leading logarithmic result address different levels of accuracy. Mijatovi\'c and Tankov \cite[Prop.~2 and Cor.~4]{mt} separate diffusion and jump terms at moving strikes for a fixed L\'evy model. Both the frequency and size of our jumps vary. The comparison price also assigns the jump variance to its Gaussian component.
+
+Our search found no exact statement of the two criteria below for this tree. In particular, the boundary multiplier is an application of existing probability theory. The scope of the claim is the full price classification, including the two regimes beyond the expansion, the second route for shrinking strikes and explicit failures under changes of assumption. The accompanying search record distinguishes full-text comparisons from abstract-level screening.
+
+\section{A tree with matched log covariance}\label{sec:model}
+Use a deterministic discount factor \(D_T\), positive forwards \(F_1,F_2\), and a payoff \((S_{1,T}-K S_{2,T})^+\) with \(K>0\). Divide its value by \(D_TF_1\). Write \(v_i=\sigma_i\sqrt T\), \(k=\log(KF_2/F_1)\), and introduce
+\begin{equation}\label{eq:scale}
+ h=v_1-v_2,\quad g=v_1+v_2,\quad q=(1-\rho)/2,\quad p=1-q,\qquad
+ w^2=ph^2+qg^2=v_1^2+v_2^2-2\rho v_1v_2.
+\end{equation}
+Parameters can vary with \(n\). Throughout the asymptotic results \(n\to\infty\), \(0<q\to0\), and the \(v_i\) lie in a fixed compact subinterval of \((0,\infty)\). Thus \(w>0\). We use \(k=0\) for the forward at the money. The zero-variance case would give a zero benchmark for \(k\ge0\), so its price ratio is undefined.
+
+For every step under the chosen pricing measure \(\PP\), draw a fair sign \(\zeta\) and an independent \(B\sim\Bin(1,q)\). Set \(\xi_2=\zeta\), \(\xi_1=(1-2B)\zeta\). The \(n\) pairs are independent. Put \(a_i=v_i/\sqrt n\), \(\ell(x)=\log\cosh x\) and
+\[
+ X_i=\frac{S_{i,T}}{F_i}
+ =\exp\!\left(a_i\sum_{j=1}^n\xi_{ij}-n\ell(a_i)\right),\qquad
+ C_n(k)=\E(X_1-e^kX_2)^+ .
+\]
+Each normalised multiplier has expectation one, even conditional on the type \(B\). The log increments have variances \(v_i^2/n\) and covariance \(\rho v_1v_2/n\). This fixes a pricing rule without assuming market completeness. Write \(\varphi,\Phi\) for the standard normal density and distribution function. The comparator and price ratio are
+\begin{equation}\label{eq:black}
+ \CB(k)=\Phi(-k/w+w/2)-e^k\Phi(-k/w-w/2),\qquad
+ \rat(k)=C_n(k)/\CB(k).
+\end{equation}
+
+\topic{Changing the pricing measure.}
+Set \(\dd\PP_i=X_i\dd\PP\), \(L=\log(X_1/X_2)\), and \(c=n[\ell(a_1)-\ell(a_2)]\). Under \(\PP_2\), \(B\) is unchanged and independent of \(\zeta\), whose mean is \(\tau=\tanh a_2\). The number of disagreements \(M_n=\sum B_j\) has law \(\Bin(n,q)\) under either measure. In particular,
+\begin{align}
+ L&=n^{-1/2}\sum_{j=1}^nY_j-c,\qquad Y=h(1-B)\zeta-gB\zeta,\label{eq:L}\\
+ C_n(k)&=\E_2(e^L-e^k)^+=\E_1(1-e^{k-L})^+.\label{eq:C}
+\end{align}
+The log moment generating functions of \(L\) under \(\PP_2\) and of its Gaussian counterpart are
+\begin{align}
+ K_n(t)&=n\log\!\left[p\cosh(a_2+th/\sqrt n)+q\cosh(a_2-tg/\sqrt n)\right]-n\ell(a_2)-tc,\label{eq:K}\\
+ \KG(t)&=\tfrac12 w^2(t^2-t).\nonumber
+\end{align}
+Both vanish at 0 and 1. For \(0\le t\le 1\), the tilted one-step density relative to its original law is uniformly bounded since \(Y\) is bounded. Thus \(K_n''(t)=\var_t Y\le Cw^2\). Integrating twice gives
+\begin{equation}\label{eq:drift}
+ 0\le-\E_2L=\int_0^1(1-t)K_n''(t)\dd t\le Cw^2 .
+\end{equation}
+Here and below \(C\) denotes a finite constant that can change between estimates.
+
+
+\section{The local price curve}\label{sec:local}
+Let \(\nu=nq\) and \(\eta=qg^2/w^2\). They describe the expected number of disagreements and their share of the log-spread variance. For independent \(Z\sim\N(0,1)\), \(N_\pm\sim\Pois(\mu/2)\), define for \(0<\mu<\infty\) and \(0\le e\le1\)
+\[
+ U_{\mu,e}=\sqrt{1-e}\,Z+\sqrt{e/\mu}\,(N_+-N_-),\quad
+ H_{\mu,e}(z)=\E(U_{\mu,e}-z)^+,\quad H(z)=\varphi(z)-z\Phi(-z).
+\]
+At the endpoints set \(U_{0,e}=\sqrt{1-e}\,Z\) and \(U_{\infty,e}=Z\). When \(\mu=0\), some variance may disappear from the weak limit.
+
+\begin{theorem}[Local relative accuracy]\label{thm:local}
+For every \(0\le M<\infty\), uniformly for \(w\le1\) and \(q\le1/2\),
+\begin{equation}\label{eq:couple}
+ \sup_{|z|\le M}\left|C_n(wz)/w-H_{\nu,\eta}(z)\right|
+ \le C_M(w+n^{-1/2}).
+\end{equation}
+If \(w\to0,\ \nu\to\mu\in[0,\infty]\) and \(\eta\to e\), then \(\rat(wz)\to H_{\mu,e}(z)/H(z)\) uniformly on that interval. With no limit assumptions on \(w,\nu,\eta\) beyond the standing hypotheses, for each such \(M\)
+\begin{equation}\label{eq:local}
+ \sup_{|k|\le Mw}|\rat(k)-1|\longrightarrow0
+ \quad\Longleftrightarrow\quad \frac{\eta}{1+\nu}\longrightarrow0 .
+\end{equation}
+If \(\liminf|h|>0\), the convergence also holds on every fixed bounded interval in \(k\).
+\end{theorem}
+
+\begin{proof}
+We first replace the exponential payoff by a linear one. The positive part is 1-Lipschitz and the exponential lies above its tangent at zero. By \eqref{eq:drift},
+\[
+ \left| C_n(wz)-\E_2(L-wz)^+\right|
+ \le \E_2(e^L-1-L)+e^{wz}-1-wz\le C_Mw^2 .
+\]
+We compare the law of \(L/w\) with \(U_{\nu,\eta}\) in Wasserstein distance of order one. Each coupling below costs at most its mean absolute difference, hence controls all linear call payoffs simultaneously.
+
+\topic{Separate the common signs.}
+Under \(\PP_2\), realise \(Y=h(1-B)S+gB J\), with \(S,J,B\) independent and \(S,J\) signs of means \(\tau,-\tau\). Use independent copies across steps. Fill in the missing common signs, replacing \(h\sum(1-B)S\) by \(h\sum S\). After division by \(w\sqrt n\) the cost is at most
+\[
+ \frac{|h|}{w}(\sqrt q+\sqrt n\,q|\tau|)=O(\sqrt q),
+\]
+by a variance bound and \(|h|/w\le p^{-1/2}\). Couple each \(J\) to a fair sign by a common uniform variable. Its mean absolute change is \(|\tau|\), so the additional cost is \(g\sqrt n\,q|\tau|/w=O(\sqrt q)\). The common drift left after centring is \((h\sqrt n\,\tau-c)/w=O(w)\). Indeed Taylor's theorem for \(\ell\) at \(a_2\), with \(\ell''\le1\), bounds its numerator by \(h^2/2\).
+
+The independent centred sum \(\sum(S_j-\tau)/\sqrt{n(1-\tau^2)}\) is within \(O(n^{-1/2})\) of \(Z\) in the same distance by the independent-sum bound of Ross \cite[Thm.~3.2]{ross}. The standardised summands have uniformly bounded fourth moments since \(v_2\) is bounded. Replacing its scale \(|h|\sqrt{1-\tau^2}/w\) by \(\sqrt{1-\eta}=\sqrt p\,|h|/w\) costs \(O(q+n^{-1})\). Symmetry absorbs the sign of \(h\).
+
+\topic{Couple the counts without a restriction on \(nq\).}
+In each cell draw \(P\sim\Pois(q)\). Set \(B=1\) when \(P\ge1\), and also on a subset of \(\{P=0\}\) of unconditional probability \(q-1+e^{-q}\), using extra independent randomness. Then
+\[
+ \E|P-B|=2(q-1+e^{-q})\le q^2 .
+\]
+Attach independent fair signs to the counts, sharing the first sign when possible. Conditional on the counts the signed discrepancy has mean zero and variance \(|P-B|\). Its total normalised cost is at most
+\[
+ \frac{g}{w\sqrt n}\sqrt{nq^2}=\sqrt{\eta q}.
+\]
+Poisson splitting gives two independent counts of means \(\nu/2\), independent of the filled common sum. Since \(\sqrt q\le w/g\), this proves \eqref{eq:couple}. The construction avoids a total-variation bound proportional to \(nq^2\), which can grow.
+
+\topic{Pass to the limit.}
+For a finite positive limiting intensity, convergence follows from the Poisson laws and bounded second moments. As \(\nu\to0\), the mean absolute size of the jump term is at most \(\sqrt{\eta\nu}\). As \(\nu\to\infty\), the characteristic function of \((N_+-N_-)/\sqrt\nu\) is \(\exp[\nu(\cos(t/\sqrt\nu)-1)]\to e^{-t^2/2}\). Uniform integrability follows from the unit second moment. Lipschitz continuity in \(z\) promotes convergence to uniform convergence on compact sets. The same payoff linearisation for \(wZ-w^2/2\) shows \(\CB(wz)/w=H(z)+O_M(w)\), with \(H(M)>0\).
+
+If \(w\to w_*>0\) along a subsequence, the bounded triangular array in \eqref{eq:L} satisfies the central limit theorem. Its variance is \(w^2-(ph-qg)^2\tau^2\), and the mean is \(\sqrt n(ph-qg)\tau-c=-w^2/2+O(n^{-1})\) by Taylor expansion. The bound \(K_n(2)=O(1)\) follows as in \eqref{eq:drift} on \([0,2]\). It gives uniform integrability of \(e^L\). Both prices converge to the same positive limit on compact strike sets, uniformly by the bound \(|e^k-e^{k'}|\) on call differences.
+
+\topic{Prove necessity at the forward.}
+For \(\mu<\infty,\ e>0\), the characteristic function of \(U_{\mu,e}\) is strictly larger than \(e^{-t^2/2}\) for each \(t\ne0\). For \(\mu>0\) this follows from
+\[
+ \exp\!\left[-(1-e)t^2/2+\mu\{\cos(t\sqrt{e/\mu})-1\}\right]>e^{-t^2/2},
+\]
+using \(1-\cos x<x^2/2\) for \(x\ne0\). For \(\mu=0\) it follows directly. For any integrable \(V\),
+\[
+ \E|V|=\frac{2}{\pi}\int_0^\infty\frac{1-\Re\E e^{itV}}{t^2}\dd t .
+\]
+This follows by Tonelli's theorem from the scalar identity, obtained by integration by parts and the Dirichlet integral. Symmetry gives \(H_{\mu,e}(0)<H(0)\). If the right side of \eqref{eq:local} fails, a subsequence has \(\eta\to e>0,\ \nu\to\mu<\infty\), forcing \(w\to0\). Its forward ratio is strictly below one in the limit. Conversely, under the condition, extract further convergent subsequences of \(w,\eta,\nu\), allowing infinite intensity. Either \(w_*>0\), or \(e=0\) or \(\mu=\infty\). Each gives the required convergence.
+\end{proof}
+
+\begin{cor}[A single strike can conceal an error]\label{cor:cross}
+If \(0<\mu<\infty\) and \(e>0\), some positive strikes have \(H_{\mu,e}(z)>H(z)\), and equality holds at some \(z>0\).
+\end{cor}
+\begin{proof}
+Both symmetric laws have unit second moment. Integrating either call curve over \(z\ge0\) gives \(\E[(U^+)^2]/2=1/4\). Continuity and the strict deficit at zero imply the result.
+\end{proof}
+For example, when \(\mu=1/2,e=1\), the curve on \([0,\sqrt2]\) is the line \(H_{\mu,1}(0)-z\PP(N_+>N_-)\). Its ratio to \(H\) is \(0.710272\) at zero, crosses one near \(0.525110\) and reaches \(1.270774\) at one. These are limits along \(q=1/(2n),h=0\). The individual matched strike does not imply local convergence.
+
+
+\section{When does the cubic condition hold?}\label{sec:wing}
+We now let the strike move into the right tail in standard deviation units. Assume
+\begin{equation}\label{eq:balance}
+ g\to G>0,\quad h^2/q\to\beta\in[0,\infty),\quad
+ A_n=w^2/q\to A=\beta+G^2,\quad
+ 0<k\le\bar k,\quad z=k/w\to\infty .
+\end{equation}
+We call this the balanced case because the variance share of disagreements stays positive. The case \(h=0\) is included. Define
+\begin{equation}\label{eq:wing}
+ B_*=\frac{k^2}{q},\qquad r=\frac{\sqrt n\,q}{k},\qquad
+ \Lambda=\frac{k^4}{nq^3}=\frac{B_*}{r^2}=\frac{A_n^2z^4}{\nu},
+ \qquad D=z^2+4\log z+\log(\pi\eta\nu/2).
+\end{equation}
+Thus \(B_*\to\infty\), \(nq=B_*r^2\) and \(k\sqrt n=B_*r\). The quantity \(D\) compares a single jump with the Gaussian call. It is unrelated to discounting.
+
+\begin{theorem}[Relative accuracy at distant strikes]\label{thm:wing}
+Under \eqref{eq:balance} the following assertions hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{part:main} If \(\liminf k\sqrt n>0\) and \(\Lambda\to\lambda\in[0,\infty]\), then
+\begin{equation}\label{eq:cubic}
+ \rat(k)\longrightarrow\exp\!\left(\frac{G^4}{24A^4}\lambda\right),
+\end{equation}
+where the limit is \(+\infty\) for infinite \(\lambda\). Without assuming a limit for \(\Lambda\), relative accuracy is equivalent to \(\Lambda\to0\) in this case.
+\item\label{part:fixed} For every fixed \(k>0\),
+\[
+ \rat(k)\to1\quad\Longleftrightarrow\quad nq^3\to\infty
+ \quad\Longleftrightarrow\quad n(1-\rho)^3\to\infty.
+\]
+\item\label{part:jump} If \(k\sqrt n\to0\), then \(\rat(k)=e^{D/2}(1+o(1))+o(1)\).
+\item\label{part:unified} For arbitrary sequences in \eqref{eq:balance}, including oscillating ones,
+\begin{equation}\label{eq:joint}
+ \boxed{\quad \rat(k)\to1\quad\Longleftrightarrow\quad\min\{\Lambda,|D|\}\to0.\quad}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The fixed-strike condition concerns a \emph{positive} log strike. For fixed \(k<0\), put--call parity gives \(C_n(k)=1-e^k+e^k C_n^{21}(-k)\), where the superscript interchanges the assets. The last price is bounded by the reversed at-the-money call, of order \(w\). The Gaussian price has the same intrinsic limit. To compare time values, apply the theorem to the reversed out-of-the-money call.
+
+\subsection{From a tilted distribution to a call price}
+We first isolate the step at which a lattice could change the leading constant. In the next lemma \(K\) denotes the cumulant generating function of the log return under the pricing measure.
+\begin{lemma}[A shrinking payoff interval]\label{lem:pay}
+Suppose \(K'(t)=k,\ s^2=K''(t)>0,\ t\to\infty,\ ts\to\infty\). Under the tilt with density \(\exp(tL-K(t))\), suppose the distribution function of \((L-k)/s\) is within \(\epsilon_n\) of \(\Phi\) uniformly and \(ts\,\epsilon_n\to0\). Then
+\begin{equation}\label{eq:pay}
+ \E(e^L-e^k)^+\sim \frac{\varphi(0)}{st^2}\exp\{k+K(t)-tk\}.
+\end{equation}
+No density or restriction on the location of the strike within a grid cell is needed.
+\end{lemma}
+\begin{proof}
+On \(y>0\) let the measure \(m_n\) be \(ts\) times the tilted law of \(t(L-k)\). For \(0\le a<b\),
+\[
+ m_n((a,b])=ts\{\Phi(b/(ts))-\Phi(a/(ts))\}+O(ts\,\epsilon_n)
+ \longrightarrow \varphi(0)(b-a).
+\]
+The mass of every unit interval is uniformly bounded. The function \(t(e^{y/t}-1)e^{-y}\) tends to \(ye^{-y}\) uniformly on compact sets and is bounded by \(ye^{-y/2}\) for large \(t\). Approximation by step functions on bounded intervals and summation over unit intervals give convergence of its integral against \(m_n\) to \(\varphi(0)\). Undoing the tilt supplies the factor in \eqref{eq:pay}. An atom at zero pays zero.
+\end{proof}
+
+For \(\KG\) the saddle is \(t_0=k/w^2+1/2\) and \(s=w\). Thus in every regime of \eqref{eq:balance},
+\begin{equation}\label{eq:Bscale}
+ \CB(k)\sim\frac{\varphi(0)}{wt_0^2}
+ \exp\!\left\{k-\frac{(k+w^2/2)^2}{2w^2}\right\},\qquad
+ \frac{\log(\CB(k)/k)}{B_*}\to-\frac1{2A}.
+\end{equation}
+Dividing by \(k\) matters for moving strikes. The prefactor after division is of order \(B_*^{-3/2}\), even if \(k\) tends to zero very fast.
+
+\subsection{The fourth cumulant and the saddle when \texorpdfstring{\(r\to\infty\)}{r tends to infinity}}
+\begin{lemma}[Uniform derivative bounds]\label{lem:cum}
+Set \(\Delta=K_n-\KG\) and \(T_n=k/q\). If \(r\to\infty\), for any fixed \(C>0\),
+\begin{align}
+ \Delta'(0),\ \Delta''(0),\ \Delta'''(0)&=O(q/n),\label{eq:low}\\
+ \Delta^{(4)}(t)&=(q/n)(g^4+o(1))\qquad (|t|\le C T_n).\label{eq:high}
+\end{align}
+The fourth derivative estimate holds also on complex disks, using the analytic logarithm about zero.
+\end{lemma}
+\begin{proof}
+At zero \(\E_2Y=(ph-qg)\tau=O(\sqrt{q/n})\) and \(\E_2Y^2=w^2\), so \(\Delta''(0)=O(q/n)\). The third raw moment is \((ph^3-qg^3)\tau=O(q/\sqrt n)\). The third cumulant of \(L\) divides the centred third moment of \(Y\) by \(\sqrt n\), giving the third derivative bound.
+
+For \(|t|\le CT_n\) the weights \(e^{tY/\sqrt n}=1+O(1/r)\) uniformly. Their expectation stays in a disk about one excluding zero. The first raw moment under these normalised weights is \(O(\sqrt q)\), the second and absolute third moment bounds are \(O(q)\), and the fourth raw moment is
+\[
+ (ph^4+qg^4)(1+O(1/r))=qg^4+o(q).
+\]
+For complex arguments the bounds refer to absolute values of the weighted sums. Every product subtracted or added in passing from the fourth moment to the fourth cumulant is \(o(q)\). Its multiplier for the scaled independent sum is \(1/n\), proving \eqref{eq:high}. Finally \(\Delta(0)=\Delta(1)=0\), so Taylor's formula on \([0,1]\) with the established bounds gives \(\Delta'(0)=O(q/n)\). This use of the martingale identity avoids a potentially loose estimate of the drift.
+\end{proof}
+
+Since \(t_0\sim T_n/A\to\infty\), integration of the derivative bounds yields
+\begin{align}
+ \Delta(t_0)&=\Lambda\left(\frac{G^4}{24A^4}+o(1)\right),\label{eq:coeff}\\
+ \sup_{0\le t\le CT_n}|\Delta'(t)|&=O(k/r^2),\qquad
+ \sup_{0\le t\le CT_n}|\Delta''(t)|=O(q/r^2).\nonumber
+\end{align}
+In particular the fourth-order contribution is \(qg^4t_0^4/(24n)\). The term \(-3(\E_2Y^2)^2\) in the fourth cumulant is of order \(q^2\), too small to reverse its sign. Using the actual \(w\) in the benchmark is essential. Replacing \(A_n\) by its limit in the leading exponent before subtraction would require a convergence rate absent from the hypotheses.
+
+Choose \(C>2/A\). On this interval \(K_n''\sim w^2\) uniformly and \(K_n'(t_0)-k=O(k/r^2)\). The intermediate value theorem and strict convexity give a unique \(t\) with \(K_n'(t)=k\), \(|t-t_0|=O(T_n/r^2)\). Taylor expansion of \(K_n(x)-kx\) at its minimum shows that moving from \(t_0\) to \(t\) changes its value by \(O(qT_n^2/r^4)=O(\Lambda/r^2)\). Consequently
+\[
+ [K_n(t)-tk]-[\KG(t_0)-t_0 k]
+ =\Lambda\left(\frac{G^4}{24A^4}+o(1)\right).
+\]
+Under the new tilt the steps are still independent, the centred third absolute moment of \(Y\) is \(O(q)\), and \(s^2=K_n''(t)\sim qA\). The classical Berry--Esseen bound \cite{be} gives \(\epsilon_n=O((nq)^{-1/2})\). Here \(ts\asymp k/\sqrt q\to\infty\), but \(ts\,\epsilon_n=O(1/r)\to0\). Lemma~\ref{lem:pay} applies to both prices, with \(t/t_0\to1\) and \(s/w\to1\). We have proved
+\begin{equation}\label{eq:logratio}
+ \log\rat(k)=\Lambda\left(\frac{G^4}{24A^4}+o(1)\right)+o(1)
+ \qquad (r\to\infty).
+\end{equation}
+The final additive \(o(1)\) is intentional. This calculation need not identify the first nonzero finite-grid error when \(\Lambda\to0\).
+
+
+\subsection{Beyond the range of the fourth-order expansion}\label{sec:far}
+\topic{A finite positive limiting \(r\).}
+Let \(r\to R\in(0,\infty)\) and put \(\Psi_n(u)=K_n(uk/q)/B_*\). Then, locally uniformly together with two derivatives,
+\begin{equation}\label{eq:psi}
+ \Psi_n(u)\longrightarrow
+ \Psi_R(u)=\tfrac12\beta u^2+R^2\{\cosh(Gu/R)-1\}.
+\end{equation}
+To check this in \eqref{eq:K}, set \(b=v_2q/k=o(\sqrt q)\). The two hyperbolic cosines have arguments \((b+hu)/r=O(\sqrt q)\) and \((b-gu)/r\). The quantity inside the logarithm differs from one by \(O(q)\), also after up to two derivatives of the difference. The log remainder costs \(O(q^2)\) before multiplication by \(n/B_*=r^2/q\). The first cosine contributes its quadratic term, the second retains its full dependence on \(u\). Finally \(n\ell(a_2)/B_*\to0\) and \(c/k=O(\sqrt q/k)\to0\). This proves \eqref{eq:psi}.
+
+Write \(I_R=\max_{u\ge0}\{u-\Psi_R(u)\}\). There is a unique maximiser \(u_R>0\) with \(\Psi_R'(u_R)=1\). We claim
+\begin{equation}\label{eq:rate}
+ \frac{\log(C_n(k)/k)}{B_*}\to-I_R,\qquad
+ \frac{\log\rat(k)}{B_*}\to\frac1{2A}-I_R>0 .
+\end{equation}
+For fixed \(u>0\), put \(t=uk/q\). For large \(n\), \(t>1\), and the function \((e^x-1)^+e^{-tx}\) is bounded by \(1/(t-1)\), by direct maximisation. Hence
+\[
+ \frac{C_n(k)}k\le
+ \frac{\exp\{k+B_*[\Psi_n(u)-u]\}}{k(t-1)} .
+\]
+The denominator is of order \(B_*\). Take \(u=u_R\) for the upper bound. For \(\delta>0\) choose \(u_\delta>0\) satisfying \(\Psi_R'(u_\delta)=1+\delta\). Under this tilt \(L/k\) has mean \(\Psi_n'(u_\delta)\) and variance \(\Psi_n''(u_\delta)/B_*\). Thus the interval \([1+\delta/2,1+3\delta/2]\) has probability tending to one. On it the payoff divided by \(k\) is at least \(\delta/2\). Reversing the tilt gives a lower logarithmic rate of at least \(\Psi_R(u_\delta)-u_\delta(1+3\delta/2)\). Let \(\delta\downarrow0\). Since \(\Psi_R(u)>Au^2/2\) for \(u>0\), comparison at \(u_R\) gives \(I_R<1/(2A)\). Apply \eqref{eq:Bscale} to finish.
+
+\topic{Vanishing \(r\) with \(\liminf k\sqrt n>0\).}
+Take \(m=\lceil4k\sqrt n/G\rceil\). Then \(m\asymp k\sqrt n\), \(m=O(\sqrt n)\), and \(nq/m\asymp r\). Require exactly \(m\) disagreements, all giving a positive spread move. The probability under \(\PP_2\) is
+\[
+ P_*=\binom nm [q(1-\tau)/2]^m p^{n-m}.
+\]
+From \(\binom nm\ge(n/m)^m\) it follows that
+\[
+ -\log P_*=O\!\left(nq+m(1+|\log r|)\right)=o(B_*),
+\]
+since \(nq/B_*=r^2\) and \(m/B_*=O(r)\). Conditional on this event the random common contribution has mean \(O(\sqrt q)\) and variance \(O(q)\), while \(c=O(\sqrt q)\). The positive moves sum to at least \(3k\) eventually, so \(L\ge2k\) with conditional probability tending to one. This proves the lower rate zero for \(C_n(k)/k\). The upper rate follows from \(C_n(k)\le C_n(0)=O(w)\). Therefore \(\log\rat(k)/B_*\to1/(2A)\).
+
+\topic{Conclusion for the first two assertions.}
+Whenever \(\Lambda\) is bounded, \(r\to\infty\) and \eqref{eq:logratio} applies. If \(\Lambda\to\infty\), take any subsequence and a further subsequence on which \(r\) has a limit in \([0,\infty]\). Each of the three preceding arguments gives divergence of the ratio. Taking extended subsequential limits of \(\Lambda\) also proves the equivalence without assuming a limit. A fixed positive \(k\) automatically satisfies the lower bound on \(k\sqrt n\). This proves parts \ref{part:main} and \ref{part:fixed} of Theorem~\ref{thm:wing}.
+
+\subsection{The extra route when a single jump clears the strike}\label{sec:jump}
+Let \(k\sqrt n\to0\). Now \(\nu=(k\sqrt n)^2/B_*\to0\), so rounding up the event size in the preceding argument could change its entire exponential cost. Split \eqref{eq:C} according to the number of disagreements.
+
+\topic{No disagreement.}
+Under \(\PP_2\) the conditional mean is \(m_0=h\sqrt n\,\tau-c=O(h^2)=o(k)\). Since \(\ell''\le1\), the conditional centred log moment generating function is bounded by \(h^2t^2/2\). Choose a constant \(b_0\) strictly between \(\beta\) and \(A\). Eventually \(h^2\le b_0 q\). Integrating a Chernoff bound gives
+\begin{align*}
+ \E_2[(e^L-e^k)^+\mid M_n=0]
+ &\le e^k\int_0^\infty\exp\!\left(y-\frac{(k+y-m_0)^2}{2b_0q}\right)\dd y\\
+ &\le\frac{\exp\{k-(k-m_0)^2/(2b_0q)\}}{(k-m_0)/(b_0q)-1}.
+\end{align*}
+After division by \(k\), the upper rate on scale \(B_*\) is at most \(-1/(2b_0)<-1/(2A)\). Thus this part is \(o(\CB(k))\), also when \(h=0\).
+
+\topic{Exactly one disagreement.}
+Use \(\PP_1\). Conditional on the types, the first asset's signs are independent with mean \(\tanh a_1\). The variable \(\sqrt n(L-k)\) equals a sign times \(g\) plus a term tending to zero in \(L^2\), since the common sum and the drift have scaled norms \(O(\sqrt{nq})\) and \(k\sqrt n\to0\). The positive sign has probability tending to \(1/2\). The bound
+\(0\le x^+-(1-e^{-x})^+\le(x^+)^2/2\)
+gives a conditional price \((g/2+o(1))/\sqrt n\). Multiplication by \(\PP_1(M_n=1)\sim\nu\) gives \(g\sqrt n\,q/2\) to relative error \(o(1)\).
+
+\topic{Two or more disagreements.}
+Conditionally on \(M_n=m\), \(\E_1|L|\le C(\sqrt q+m/\sqrt n)\) by the variance and mean of the common signs. As \((1-e^{k-L})^+\le |L|\) and \(\E_1[M_n(M_n-1)]\le\nu^2\), the contribution is \(O(\nu^2(\sqrt q+n^{-1/2}))=o(\sqrt n\,q)\). Combining the three terms yields
+\[
+ \rat(k)=\frac{g\sqrt n\,q}{2\CB(k)}(1+o(1))+o(1).
+\]
+Here \(k\to0\), so \eqref{eq:Bscale} reduces to \(\CB(k)\sim w\varphi(z)/z^2\). The first factor is asymptotic to \(\sqrt{\pi\eta\nu/2}\,z^2e^{z^2/2}=e^{D/2}\). The separate additive remainder is important if this factor tends to zero. This proves part \ref{part:jump}.
+
+\topic{All moving strikes.}
+If \(D\to0\), then \(\nu=O(z^{-4}e^{-z^2})\), since \(\eta\to G^2/A>0\). Hence \(k\sqrt n=z\sqrt{A_n\nu}\to0\). If \(\Lambda\to0\), then \(r\to\infty\) and \(k\sqrt n=B_*r\to\infty\). Thus a vanishing minimum in \eqref{eq:joint} implies convergence by selecting on each subsequence a further subsequence where the same term attains the minimum. Conversely, if the ratio converges to one but the minimum is bounded away from zero on a subsequence, extract a further subsequence where \(k\sqrt n\) has an extended limit. At zero part \ref{part:jump} forces \(D\to0\). Otherwise part \ref{part:main} forces \(\Lambda\to0\). Either is a contradiction. This completes the proof of Theorem~\ref{thm:wing}.\hfill\(\square\)
+
+\begin{cor}[No parameter limits needed for the criteria]\label{cor:compact}
+Assume \(h^2=O(q)\) and retain \(0<k\le\bar k,\ z\to\infty\). The equivalences in Theorem~\ref{thm:wing} still hold if neither \(g\) nor \(h^2/q\) converges.
+\end{cor}
+\begin{proof}
+On every subsequence one can extract a further subsequence where both parameters converge, and \(G\) is bounded away from zero. The quantities in the equivalences use the actual row parameters. A failure in either direction would therefore persist on a subsequence contradicting the theorem.
+\end{proof}
+
+
+\section{An independent derivation of the critical constant}\label{sec:independent}
+A boundary correction for a probability does not automatically give the same relative correction for a call, especially when the latter is the difference of two similar probabilities. We give a second argument for every finite \(\lambda\), bypassing the tree saddle, the shrinking-interval lemma and the Berry--Esseen estimate. It also identifies the exact overlap with \cite{fmn}.
+
+\topic{Direct transform calculation.}
+Take \(y=z+w/2\), \(V=(L+w^2/2)/w\), and \(X=yV\). Then \(L\ge k\) means \(X\ge y^2\). Assume \(\Lambda\to\lambda<\infty\), so \(r\to\infty\). For bounded complex \(u\), put \(t=uy/w\), \(x=(v_2+th)/\sqrt n\), \(b=(v_2-tg)/\sqrt n\). Here \(|t|=O(k/q)=O(T_n)\). In \eqref{eq:K} expand the two cosines first. The quadratic contribution, using \(c_0=(v_1^2-v_2^2)/2\), is exactly
+\[
+ \frac n2(px^2+qb^2-a_2^2)-tc_0
+ =\frac{w^2t^2}{2}+t[v_2(ph-qg)-c_0]=\KG(t).
+\]
+Indeed \(v_2(ph-qg)-c_0=-w^2/2\). The fourth-order rare term is \(nqb^4/24=qg^4t^4/(24n)+o(1)\). For clarity, \(T_n\sqrt q\to\infty\), \(T_n/\sqrt n=1/r\to0\) and \(qT_n^4/n=\Lambda\). For bounded \(u\), the remaining terms satisfy
+\begin{align*}
+ n|x|^4+n|px^2+qb^2|^2&=O(q\Lambda),\\
+ nq|b|^6&=O(\Lambda/r^2),\\
+ n|a_2|^4+|t(c-c_0)|&=O(n^{-1}+T_n\sqrt q/n)=o(1).
+\end{align*}
+The first line also bounds the logarithm's quadratic remainder, since the perturbation before the logarithm is \(O(qT_n^2/n)\). Higher common powers are smaller. The lower powers in \(b^4\) contribute \(O(\Lambda/T_n)\). It follows that, locally uniformly in the complex plane,
+\begin{equation}\label{eq:mod}
+ e^{-u^2 y^2/2}\E_2 e^{uX}\longrightarrow
+ \psi(u)=\exp\!\left(\frac{G^4\lambda}{24A^4}u^4\right).
+\end{equation}
+This is mod-Gaussian convergence with parameter \(y^2\). The reference law in the non-lattice hypothesis of \cite[Thm.~4.3]{fmn} is the Gaussian. The finite-row variable itself may be discrete. That theorem at level one yields
+\(\PP_2(X\ge y^2)\sim\psi(1)\varphi(y)/y\).
+The same statement includes the trivial residue at \(\lambda=0\).
+
+\topic{Transfer the tail to a moving payoff.}
+For \(0\le u\le 6\log y+1\), put \(y'=y+u/y\). Calculation \eqref{eq:mod} is unchanged on replacing \(y\) by \(y'\), since \(y'/y\to1\). Apply the same theorem to \(y'V\) with parameter \((y')^2\) along every such sequence. As \(u^2/y^2=o(1)\) uniformly, this gives
+\[
+ \PP_2(X\ge y^2+u)=
+ \frac{\varphi(y)}y\,\psi(1)e^{-u}(1+o(1))
+\]
+uniformly on the stated range. Otherwise a sequence violating uniformity would contradict the preceding application. The strict inequality version on \(0\le u\le6\log y\) follows by bracketing with thresholds \(u\) and \(u+\delta\), then letting \(\delta\downarrow0\).
+
+Layer integration of the payoff gives
+\[
+ C_n(k)=e^k\frac wy\int_0^\infty e^{uw/y}\PP_2(X>y^2+u)\dd u .
+\]
+Beyond \(6\log y\), Markov's inequality at one and \eqref{eq:mod} bound the integrand, after division by \(\varphi(y)/y\), by \(Cy e^{-u/2}\). Its remaining integral is \(O(y^{-2})\). On the initial range the normalised integral tends to \(\psi(1)\). As the Gaussian price has the same expression with multiplier one, the ratio tends to \(\psi(1)\). This proves the entire finite-\(\lambda\) claim again. The argument supplies no conclusion for \(\lambda=\infty\), where a finite transform residue is unavailable.
+
+\section{Counterexamples and the role of the branch law}\label{sec:counter}
+\subsection{Dropping the strike restriction}
+Fix \(g=G\), \(h=0\), \(q=n^{-2}\), and choose any desired \(a>0\). Without using either finite-row price, take
+\begin{equation}\label{eq:chosen}
+ k=\frac{G}{n}\sqrt{\log n-2\log\log n+\log(2a^2/\pi)}
+\end{equation}
+for all sufficiently large \(n\). Here \(z^2\sim\log n\), \(k\sqrt n\to0\), \(\eta=1\), \(\nu=1/n\) and \(D\to2\log a\), while \(\Lambda=G^4 n z^4\to\infty\). The price ratio tends to \(a\). Choosing \(a=1\) disproves an unrestricted necessity claim for moving strikes. Choosing \(a<1\) also disproves an unrestricted divergence claim. The double logarithm comes from the \(z^{-2}\) in the Gaussian \emph{call} prefactor.
+
+\subsection{Dropping the volatility restriction}
+A more general expansion separates a sufficient condition from a necessary one. Write \(m_j=\E_2|Y|^j\), so \(m_2=w^2\) and \(m_4=ph^4+qg^4\).
+
+\begin{prop}[Fourth cumulant away from balance]\label{prop:unbal}
+Suppose \(w\to0\), \(0<k\le\bar k\), \(k/w\to\infty\), and \(k/(\sqrt n\,w^2)\to0\), without requiring \eqref{eq:balance}. Then
+\begin{equation}\label{eq:general}
+ \log\rat(k)=\frac{k^4}{24nw^8}\left(m_4-3w^4+o(m_4)\right)+o(1).
+\end{equation}
+In particular, \(nq^3\to\infty\) is still sufficient for fixed \(k>0\), but it need not be necessary.
+\end{prop}
+\begin{proof}
+Put \(T'=k/w^2\). Uniformly on \(|t|\le C T'\), the weights \(e^{tY/\sqrt n}=1+o(1)\). The tilted first moment is \(o(w)\), since the untilted mean is \(O(w/\sqrt n)\) and \(\E_2|Y|\le w\). The tilted second and fourth moments are \(w^2(1+o(1))\) and \(m_4(1+o(1))\). As \(m_3\le w\sqrt{m_4}\) and \(m_4\ge w^4\), all products involving the first moment in the fourth cumulant are \(o(m_4)\). Hence
+\[
+ n\Delta^{(4)}(t)=m_4-3w^4+o(m_4).
+\]
+At zero, \(\Delta''=O(w^2/n)\) and \(\Delta'''=O(m_3/n)\) by the sign bias \(O(n^{-1/2})\) and \(w^3\le m_3\). The martingale identity gives \(\Delta'(0)=O(w^2/n)\) as \(Y\) is bounded. In the value expansion at \(t_0\sim T'\) the lower orders are negligible compared with \(m_4(T')^4/n\), since \(m_3/(m_4T')\le w/k\) and \(w^2/(m_4(T')^2)\le w^2/k^2\).
+
+For the first two derivatives the corresponding bounds are \(O(m_4(T')^{4-j}/n)\) for \(j=1,2\) on this interval. Because \(m_4\le C w^2\), \(m_4(T')^2/(nw^2)=o(1)\). The saddle therefore moves by \(O(m_4(T')^3/(nw^2))=o(T')\), at cost \(o(m_4(T')^4/n)\). The tilted Berry--Esseen error multiplied by \(ts\) is \(O(T'm_3/(\sqrt n\,w^2))=o(1)\), using \(m_3\le Cw^2\). Lemma~\ref{lem:pay} proves \eqref{eq:general}. For fixed \(k\), \(w^2\ge c_1 q\) and \(m_4\le Cw^2\) make \(m_4/(nw^8)=O(1/(nq^3))\). If \(w\) stays positive along a subsequence, Theorem~\ref{thm:local}'s nondegenerate argument applies instead.
+\end{proof}
+
+For example, take \(g=1\), \(h=n^{-1/8}\), \(q=1/n\). Then \(w^2\sim n^{-1/4}\), \(m_4\sim n^{-1/2}\) and \(m_4/(nw^8)\sim n^{-1/2}\). The ratio tends to one for fixed \(k>0\), although \(nq^3=n^{-2}\to0\). Even a vanishing spread volatility does not rescue necessity without a condition on the variance shares. Formula \eqref{eq:general} is an expansion with an absolute remainder inside the brackets. It does not identify the next term if \(m_4\) almost cancels \(3w^4\).
+
+
+\subsection{Rotating the factors while preserving the covariance}\label{sec:rotate}
+Let \(R_j,H_j\) be independent fair signs across factors and steps. Set
+\[
+ b_1=\frac{v_1^2-\rho v_1v_2}{w},\qquad
+ b_2=\frac{\rho v_1v_2-v_2^2}{w},\qquad
+ d=\frac{v_1v_2\sqrt{1-\rho^2}}{w}.
+\]
+Use a one-step log multiplier
+\[
+ (b_iR_j+dH_j)/\sqrt n-\ell(b_i/\sqrt n)-\ell(d/\sqrt n)
+\]
+for asset \(i\). Since \(b_i^2+d^2=v_i^2,\ b_1b_2+d^2=\rho v_1v_2,\ b_1-b_2=w\), this tree matches the entire original log covariance and both forward means. The common factor cancels from \(L\). Denote its normalised call price by \(C_n^{\rm rot}\).
+
+\begin{prop}[Opposite boundary correction]\label{prop:rot}
+For fixed \(k>0\), \(w\to0\) and \(nw^4\to l\in(0,\infty]\),
+\[
+ \frac{C_n^{\rm rot}(k)}{\CB(k)}\longrightarrow\exp[-k^4/(12l)]
+\]
+with limit one at infinity.
+\end{prop}
+\begin{proof}
+Under the second asset's measure the remaining sign has mean \(\tanh(b_2/\sqrt n)\). The log moment generating function is
+\[
+ K^{\rm rot}(t)=n\!\left[\ell((b_2+tw)/\sqrt n)-\ell(b_2/\sqrt n)\right]
+ -tn\!\left[\ell(b_1/\sqrt n)-\ell(b_2/\sqrt n)\right].
+\]
+The \(b_i\) are bounded. For \(0\le t\le 2t_0\), the argument of the first \(\ell\) is \(O((\sqrt n\,w)^{-1})=o(1)\). Since \(\ell^{(4)}(0)=-2\), the fourth derivative is \((-2+o(1))w^4/n\) uniformly. Relative to \(\KG\), the second and third derivative differences at zero are \(O(w^2/n)\) and \(O(w^3/n)\). Vanishing at zero and one bounds the first derivative difference by \(O(w^2/n)\). At \(t_0\sim k/w^2\) this gives a value difference \((-1/12+o(1))k^4/(nw^4)\). The derivative difference there is \(O(1/(nw^2))\), while \(K^{\rm rot\,\prime\prime}\sim w^2\). Thus the saddle displacement is \(O(1/(nw^4))\), costing \(O(1/(n^2w^6))=o(1)\). Standardised tilted signs have bounded third moments. The product required in Lemma~\ref{lem:pay} is \(O(1/(\sqrt n\,w))=o(1)\), proving the claim.
+\end{proof}
+
+Under \(h=0,\ g=G,\ q=n^{-2/5}\), the original tree has \(nq^3\to0\) and its ratio diverges. The rotated tree has \(nw^4=G^4 n^{1/5}\to\infty\), so its ratio tends to one. If \(q=1/(4\sqrt n)\) and \(k=G\), the rotated ratio tends to \(e^{-4/3}\) while the original ratio diverges. The signs of the fourth cumulants explain the difference. The rotation is specific to the exchange payoff and provides no general dominance claim for other payoffs.
+
+
+\section{Numerical tests}\label{sec:tests}
+We compute finite prices without Monte Carlo sampling. The equal-volatility experiments use a positive recurrence and decimal arithmetic. Unequal volatilities use a separate conditional sum that permits either sign of the gap and arbitrary ratios of jump sizes. The numerical appendix gives the algorithms and their cross-checks. All ratios refer to \eqref{eq:black}. A divergent ratio between two vanishing prices is a relative error, without an implication of a large cash loss.
+
+\subsection{Local curve and alignment at the boundary}
+Figure~\ref{fig:local} tests two potential failures. The forward deficit at \(\nu=1/2\) coexists with two visible sign changes. At \(n=16{,}384\) the forward ratio is \(0.710278\) and the ratio at the first crossing of the limiting curves is \(1.000006\). The second experiment uses \(g=0.4,h=0\), \(q=(8n)^{-1/3}\), and \(k=g(1+\theta/\sqrt n)\) for square \(n\). The strike sits exactly on a grid point for \(\theta=0\) and between points for the other three phases. All four sequences have the same limit \(e^{1/3}\). The maximum spread between the four ratios falls from \(0.05477\) at \(4{,}096\) steps to \(0.01254\) at \(262{,}144\). Grid alignment remains visible well before the asymptote.
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{figures/local.png}
+ \caption{Local crossings and strike alignment. Panel A uses \(h=0,\ \nu=1/2\). Panel B varies the fractional part \(\theta\) of \(k\sqrt n/g\) at \(nq^3=1/8\). The reference lines denote parity in A and the predicted boundary value in B.}
+ \label{fig:local}
+\end{figure}
+
+\subsection{Five paths through the tail}
+Table~\ref{tab:tails} uses \(h=0,\ g=k=0.4\). In the first three rows \(r\to\infty\). The target for the log ratio is zero, \(1/3\), and infinity, respectively. The last two rows instead divide the log ratio by \(B_*\). When \(R=0.625,\ \beta=0\), \(\Psi_R'(u_R)=1\) gives \(u_R=(R/G)\operatorname{arsinh}(1/(RG))\). Thus \(1/(2A)-I_R=1.071975\). For \(r\to0\) the limiting rate is \(1/(2G^2)=3.125\).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Finite prices on a log scale. The last two rows report rates, as indicated in the second column. All logarithms are natural.}
+\label{tab:tails}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\(q\)&Statistic&\(n=1{,}024\)&\(16{,}384\)&\(262{,}144\)&Limit\\
+\midrule
+\(n^{-1/4}\)&\(\log\rat\)&0.00029&0.00223&0.00153&0\\
+\((8n)^{-1/3}\)&\(\log\rat\)&0.24662&0.29846&0.31937&0.33333\\
+\(n^{-2/5}\)&\(\log\rat\)&0.11772&0.25981&0.48299&\(\infty\)\\
+\addlinespace
+\(1/(4\sqrt n)\)&\(B_*^{-1}\log\rat\)&1.06621&1.07095&1.07174&1.07197\\
+\(1/n\)&\(B_*^{-1}\log\rat\)&2.50531&2.90316&3.05262&3.12500\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Figure~\ref{fig:wing} compares the two tree designs. At \(n=262{,}144\) along \(q=n^{-2/5}\), the coupled and rotated log ratios are \(0.48299\) and \(-0.00698\). For \(q=1/(4\sqrt n)\) they are \(351.19\) and \(-1.33868\). A direct extrapolation of the quartic term in the latter case would give \(1365.33\), demonstrating why the finite-\(r\) proof is needed. At \(q=1/n\) the Gaussian log price reaches \(-131{,}092.35\). Such values test the mathematics and the numerical method.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{figures/wing.png}
+ \caption{Growth rates and the covariance-preserving control, with \(h=0\) and \(g=k=0.4\). Panel A includes a dotted line at \(1/3\). Panel B holds the covariance path fixed and changes the allocation of risk between branches.}
+ \label{fig:wing}
+\end{figure}
+
+\subsection{Unequal volatilities and very small strikes}
+For a separate boundary check take \(h=\pm g\sqrt q\), \(g=k=0.4\), and \(q=(192n)^{-1/3}\). Here \(A=2G^2\), so the log limit is \(1/2\). The two signs test the asymmetry induced by the numeraire. The incommensurable steps in Table~\ref{tab:uneq} do not require projection onto a common grid.
+\begin{table}[htbp]
+\centering\small
+\caption{Unequal volatilities. The last row is the common limit of the price ratios.}
+\label{tab:uneq}
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+\(n\)&\(\CB(k)\)&\(h=-g\sqrt q\)&\(h=+g\sqrt q\)\\
+\midrule
+257 & \(1.941\times10^{-7}\)&1.45905&1.41581\\
+1,021 & \(4.868\times10^{-10}\)&1.51804&1.49660\\
+4,093 & \(4.896\times10^{-14}\)&1.56121&1.55015\\
+16,381 & \(3.245\times10^{-20}\)&1.59113&1.58547\\
+32,749 & \(1.708\times10^{-24}\)&1.60223&1.59819\\
+\midrule
+Limit & 0 & 1.64872&1.64872\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In the single-jump case \(q=n^{-2},h=0,g=0.4\), we test two distinct choices of \(k\). First, solve \(\CB(k)=g/(2a n^{3/2})\) using only the comparator. The target divided by \(w\) tends to zero, and at \(k=\delta/\sqrt n\) for fixed \(\delta>0\) the Gaussian price is exponentially smaller. Monotonicity therefore gives \(z\to\infty,\ k\sqrt n\to0\). For \(a=0.5,1,2\), the full recurrence at \(n=262{,}144\) gives ratios \(0.49755,0.99468,1.98856\). At the middle strike \(\Lambda\) already exceeds \(370{,}000\).
+
+Second, the explicit strikes \eqref{eq:chosen} require no price inversion. For \(n=10^6,10^{24},10^{96}\) and \(a=1\), the one-jump contributions divided by the comparator are \(0.77097,0.89888,0.96256\). These large exponents label analytic evaluations of a single binomial probability. We do not build trees of those sizes. Here \(M_n=0\) pays zero, and the price omitted by ignoring \(M_n\ge2\) is at most
+\(g\E_1[M_n(M_n-1)]/\sqrt n\le g n^{-5/2}\).
+Dividing by the comparator bounds the missing ratios by \(1.6\times10^{-6},1.9\times10^{-24},2.0\times10^{-96}\), respectively. Slow convergence reflects the double logarithm in \eqref{eq:chosen}.
+
+
+\section{Historical exchange-rate calibrations}\label{sec:data}
+\subsection{Data and estimand}
+The Hong Kong linked exchange rate system \cite{hkma} motivates a high-correlation example. We value USD and HKD positions in EUR and use USD against GBP in EUR as a comparison. ECB reference rates \cite{ecb} supply units of USD, HKD and GBP per EUR. The EUR log return of each position is the negative log change in its quote. An independent source, Federal Reserve H.10 \cite{fed}, supplies USD per EUR and HKD per USD. We multiply them to obtain HKD per EUR before computing returns. Each source retains its own quotation dates.
+
+The archived extracts cover 31 December 2009 through 31 December 2025. There are 4,098 complete ECB dates. The two H.10 series have 4,175 rows, of which 173 are jointly blank. Dropping those dates leaves 4,002 complete rows. There are no duplicate dates or nonpositive observed rates. We take differences between consecutive complete observations, without inserting zero returns on holidays. This gives 4,097 and 4,001 returns, respectively. We use 16 calendar years from 2010 through 2025, assigning each return to its ending year. Source links, transformations and snapshot hashes accompany the paper.
+
+For each year, use the sample covariance of aligned log returns times 252 as a one-year covariance input. Recover \(v_i\) and \(\rho\), and verify \(w\) against the annualised sample standard deviation of the difference. With each covariance fixed, compute both model prices for \(n\in\{64,256,1024\}\) and \(k\in\{0,w,0.005,0.01\}\). This yields 576 comparisons. The historical covariance supplies realistic parameters for a controlled experiment. The prices are model outputs. Annual spot returns supply neither option quotes nor a risk-neutral covariance estimate.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Annual medians at 256 steps. In each pair of columns the first entry is the price ratio and the second is the absolute price difference in basis points of \(D_TF_1\). Medians are computed separately across the 16 years.}
+\label{tab:fx}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+ & & &\multicolumn{2}{c}{\(k=0\)}&\multicolumn{2}{c}{\(k=w\)}&\multicolumn{2}{c}{\(k=0.01\)}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Source and pair&\(\rho\)&\(\nu\)&Ratio&bp&Ratio&bp&Ratio&bp\\
+\midrule
+ECB USD/HKD &.99699&.385&.7408&6.433&1.1987&1.028&1.6187&.503\\
+H.10 USD/HKD&.99718&.361&.7359&6.050&1.1434&.689&1.5153&.437\\
+ECB USD/GBP &.34031&84.440&1.0000&.051&.9999&.005&1.0001&.049\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Results and interpretation}
+The median disagreement variance share for the ECB USD/HKD pair is \(0.9925\). At 256 steps the price at the forward falls below the Gaussian value in all 16 years for both sources. At \(k=0.01\) the price is higher in 14 years for each source. The median ECB ratio at this strike declines from \(2.5010\) at 64 steps to \(1.6187\) at 256 and \(1.1705\) at 1,024. The corresponding forward ratios rise from \(0.5249\) to \(0.7408\) and \(0.9412\). The GBP comparison is close to one, but the same fixed strike is also much closer to its forward in standard deviation units.
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{figures/fx.png}
+ \caption{Annual model price ratios, 2010--2025, at \(n=256\). The first position is USD throughout. Panel B has a logarithmic vertical axis. The 2015 observation is retained. Data from ECB and Federal Reserve H.10 \cite{ecb,fed}.}
+ \label{fig:fx}
+\end{figure}
+
+The largest ECB fixed-strike ratio in Figure~\ref{fig:fx} occurs in 2015. At \(k=0.01\), \(w=0.0023411\) gives \(z=4.27\). The Gaussian price is \(4.879\times10^{-9}\), whereas the tree gives \(5.635\times10^{-5}\). The ratio exceeds \(11{,}550\), yet the absolute difference is \(0.5634\) basis points. Reporting both quantities avoids attributing economic size to a small denominator.
+
+The median ECB \(z\) at \(k=0.01\) is only \(1.54\). Moreover, increasing \(n\) within a calibration holds \(q\) fixed. These observations illustrate finite-grid sensitivity. They cannot identify an asymptotic exponent. That question requires a joint limit, as in Section~\ref{sec:tests}. Differences across fixing times, sampling variation in nearly singular covariance estimates and use of historical volatilities also limit an empirical interpretation.
+
+\section{Conclusion}
+The local test asks whether a material share of the variance is carried by only finitely many disagreements. The fixed positive strike demands more. Under \(h^2=O(q)\), relative accuracy in the coupled-sign tree is equivalent to \(nq^3\to\infty\). The exponent reflects a fourth-cumulant correction on a shrinking Gaussian price scale. A separate large-deviation argument establishes necessity when that expansion no longer applies.
+
+For moving strikes there is another route. A single rare move can match the Gaussian premium when \(D\to0\), even with \(\Lambda\to\infty\). Outside the balanced case the cubic condition may cease to be necessary. Matching the same covariance with rotated factors can even reverse the boundary correction. For an implementation, the relevant checks are the actual branch law, the strike in units of \(w\), the expected count \(nq\), and the absolute price alongside the ratio. None of the asymptotic conditions specifies a universal finite step count for a desired tolerance.
+
+These conclusions concern discretisation of a two-asset European payoff. They do not establish lower bounds for a general pricing algorithm, tensor rank or computational complexity. Estimating finite-sample error envelopes uniform across the cancellation region in \eqref{eq:general} remains an open direction for this analysis.
+
+
+\appendix
+\section{Numerical procedures and reproducibility}\label{sec:num}
+\subsection{A positive recurrence for very small prices}
+When \(v_1=v_2\), \(L=bJ\) with \(b=g/\sqrt n\) and \(J\) an integer. Under \(\PP_2\) the probabilities of increments \(+1,0,-1\) are \(u=q/(1+e^b),\,p=1-q,\,d=e^bu\). Let \(f_j\) be the coefficient of \(x^j\) in \(P(x)^n\), \(P(x)=ux+p+d/x\). Equating coefficients in \(P(P^n)'=nP'P^n\) yields
+\[
+ (n-j+1)u f_{j-1}=jp f_j+(n+j+1)d f_{j+1},\qquad 1\le j\le n.
+\]
+Start at \(f_{n+1}=0,f_n=1\) up to a common multiplier and work down to zero with positive additions. Symmetry gives \(f_{-j}=e^{bj}f_j\). For \(k\ge0\) the price is
+\[
+ \frac{\sum_{j>k/b}(e^{bj}-e^k)f_j}
+      {f_0+\sum_{j=1}^n(1+e^{bj})f_j}.
+\]
+This requires \(O(n)\) operations and constant working storage for a single strike. Decimal exponents are allowed to exceed machine floating-point range. At a strike exactly on the lattice the boundary term is zero.
+
+\subsection{A second computation for arbitrary volatilities}
+Condition under \(\PP_1\) on \(M_n=m\), then on the number of positive disagreement signs. The first asset's positive probability is \(u_1=(1+\tanh a_1)/2\). The two conditional up-counts are independent binomials of sizes \(m\) and \(n-m\). If \(h<0\), reverse the common signs so that the remaining up-count \(S\) has success probability \(1-u_1\) and positive step \(b=2|h|/\sqrt n\).
+
+For \(h\ne0\), let \(F_i=\PP_1(S\ge i\mid M_n=m)\) and \(D_i=\E_1[(1-e^{-b(S-i)})^+\mid M_n=m]\). Starting with zero beyond the support,
+\[
+ D_i=(1-e^{-b})F_{i+1}+e^{-b}D_{i+1}.
+\]
+If \(i\) is the first paying count and the log overshoot there is \(x\), its whole conditional tail contributes \((1-e^{-x})F_i+e^{-x}D_i\). Use zero for an empty tail. The implementation accumulates weighted suffix sums and uses adjacent probability ratios from the mode. For \(h=0\), sum the disagreement payoff directly. No difference of small tail probabilities is needed. Omitted count probabilities sum to at most the specified cutoff in exact arithmetic because each omitted mass is at most the cutoff divided by \(n+1\). Under \(\PP_1\) the payoff is bounded by one. Cutoffs are \(10^{-65}\) in Table~\ref{tab:uneq} and \(10^{-75}\) in the historical runs. This bound addresses truncation only.
+
+\subsection{Checks and limitations}
+We enumerate all four-way paths at \(n=2,4,6\), with four probabilities \(q\), three gaps \(h\) and three strikes \(k\), including negative gaps, negative strikes, and \(q=0\) for the price-level check. The largest absolute difference from the conditional sum across 108 cases is below \(8\times10^{-17}\). In 36 independent equal-volatility comparisons the largest relative difference between the conditional sum and the recurrence is below \(7\times10^{-15}\). Repeating three stressed recurrence calculations at 88 instead of 56 decimal digits changed relative values by less than \(5\times10^{-49}\).
+
+The Gaussian routine evaluates \(\Phi(-x)\) by the positive series for \(e^{x^2/2}(\Phi(x)-1/2)\) for \(x<18\) in the tested range. At \(x\ge18\) it uses 118 terms of the alternating Mills expansion. Repeated integration by parts bounds the error in the Mills ratio by \(235!!/x^{237}\), the magnitude of the next term. Repeated precision alone cannot detect shared truncation error. The rotated tree is summed as a single binomial in log space. All tests are deterministic, with ordinary rounding error and no claim of interval-certified computation.
+
+A separate 95-digit calculation sums the four tilted one-step probabilities directly and solves \(K_n'(t)=k\) by Newton iteration in 33 cases. With \(g=k=0.4,\ q=j^{-2},\ n=j^6/64\) and \(j=4096\), the difference of the two saddle exponents is \(2.6666631\) for \(h=0\) and \(0.1666666\) for either \(h=\pm g/j\). The limits are \(8/3\) and \(1/6\). This checks the transform and the saddle displacement separately from the finite prices. Only four terms are summed per iteration, irrespective of the nominal number of steps.
+
+The repository includes a literature review and proof audit. The checks are internal replications. This working paper has not undergone external peer review.
+
+\begingroup\small
+\topic{Suggested citation.}
+IsIllusion (2026). \emph{Exchange Options near Perfect Correlation: Relative pricing error, a cubic convergence condition and its limits}. Working paper, version 1.0.0, 21 December.
+\par\noindent\url{https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
+\par\noindent
+\textcopyright\ 2026 IsIllusion. \href{https://github.com/IsIllusion/exchange-options-near-perfect-correlation/blob/main/LICENSE}{MIT + NO CLAUDE License (MITNC-1.0)}. The source data retain their providers' terms.
+\par\endgroup
+
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\setlength{\parskip}{0pt}
+\setlength{\parsep}{0pt}
+\setlength{\itemsep}{3.6pt}
+\bibitem{mar} W. Margrabe (1978).
+The value of an option to exchange one asset for another.
+\emph{Journal of Finance} 33, 177--186.
+\doi{10.1111/j.1540-6261.1978.tb03397.x}.
+
+\bibitem{beg} P. P. Boyle, J. Evnine and S. Gibbs (1989).
+Numerical evaluation of multivariate contingent claims.
+\emph{Review of Financial Studies} 2, 241--250.
+\doi{10.1093/rfs/2.2.241}.
+
+\bibitem{gt} A. Gamba and L. Trigeorgis (2007).
+An improved binomial lattice method for multi-dimensional options.
+\emph{Applied Mathematical Finance} 14, 453--475.
+\doi{10.1080/13504860701532237}.
+
+\bibitem{klw} W.-H. Kao, Y.-D. Lyuu and K.-W. Wen (2014).
+The hexanomial lattice for pricing multi-asset options.
+\emph{Applied Mathematics and Computation} 233, 463--479.
+\doi{10.1016/j.amc.2014.01.173}.
+
+\bibitem{cp} L.-B. Chang and K. Palmer (2007).
+Smooth convergence in the binomial model.
+\emph{Finance and Stochastics} 11, 91--105.
+\doi{10.1007/s00780-006-0020-6}.
+
+\bibitem{bock} A. Bock (2014).
+\emph{Edgeworth Expansions for Binomial Trees}.
+Doctoral dissertation, Technische Universit\"at Kaiserslautern.
+\href{https://d-nb.info/1058104284/34}{German National Library full text}.
+
+\bibitem{lp} G. Leduc and K. Palmer (2023).
+The convergence rate of option prices in trinomial trees.
+\emph{Risks} 11, 52. \doi{10.3390/risks11030052}.
+
+\bibitem{mn} J. Muhle-Karbe and M. Nutz (2011).
+Small-time asymptotics of option prices and first absolute moments.
+\arx{1006.2294v2}.
+
+\bibitem{sk} J. G. Skellam (1946).
+The frequency distribution of the difference between two Poisson variates belonging to different populations.
+\emph{Journal of the Royal Statistical Society} 109, 296.
+\doi{10.1111/j.2397-2335.1946.tb04670.x}.
+
+\bibitem{gan} H. L. Gan and E. D. Kolaczyk (2018).
+Approximation of the difference of two Poisson-like counts with Skellam.
+\arx{1708.04018v2}.
+
+\bibitem{kkv} L. B. Klebanov, A. V. Kakosyan and I. V. Volchenkova (2019).
+Inequalities for \(m\)-divisible distributions and testing of infinite divisibility.
+\arx{1904.07604}.
+
+\bibitem{cs} N. R. Chaganty and J. Sethuraman (1993).
+Strong large deviation and local limit theorems.
+\emph{Annals of Probability} 21, 1671--1690. \doi{10.1214/aop/1176989136}.
+
+\bibitem{djs} H. D\"oring, S. Jansen and K. Schubert (2021).
+The method of cumulants for the normal approximation.
+\arx{2102.01459v2}.
+
+\bibitem{fmn} V. F\'eray, P.-L. M\'eliot and A. Nikeghbali (2015).
+Mod-\(\phi\) convergence I: normality zones and precise deviations.
+\arx{1304.2934v4}. Numbering follows this version.
+
+\bibitem{gz} X. Gao and L. Zhu (2019).
+Affine point processes: refinements to large-time asymptotics.
+\arx{1903.06371v2}.
+
+\bibitem{cm} P. Carr and D. B. Madan (2009).
+Saddlepoint methods for option pricing.
+\emph{Journal of Computational Finance} 13(1), 49--61. \doi{10.21314/JCF.2009.198}.
+
+\bibitem{ho} X. Huang and C. W. Oosterlee (2011).
+Saddlepoint approximations for expectations and an application to CDO pricing.
+\emph{SIAM Journal on Financial Mathematics} 2, 692--714. \doi{10.1137/100784084}.
+
+\bibitem{fgp} P. Friz, S. Gerhold and A. Pinter (2016).
+Option pricing in the moderate deviations regime.
+\arx{1604.01281}.
+
+\bibitem{mt} A. Mijatovi\'c and P. Tankov (2012).
+A new look at short-term implied volatility in asset price models with jumps.
+\arx{1207.0843}.
+
+\bibitem{ross} N. Ross (2011).
+Fundamentals of Stein's method.
+\arx{1109.1880}. Numbering follows the preprint.
+
+\bibitem{be} I. Shevtsova (2011).
+On the absolute constants in the Berry--Esseen type inequalities for identically distributed summands.
+\arx{1111.6554}.
+
+\bibitem{hkma} Hong Kong Monetary Authority (2005).
+\href{https://www.hkma.gov.hk/eng/news-and-media/press-releases/2005/05/20050518-4/}{Refinements to the Operation of the Linked Exchange Rate System}, 18 May.
+
+\bibitem{ecb} European Central Bank.
+\href{https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html}{Euro foreign exchange reference rates}.
+\href{https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip}{Historical CSV archive}, USD, HKD and GBP series. Snapshot dated 21 December 2026.
+
+\bibitem{fed} Board of Governors of the Federal Reserve System.
+\href{https://www.federalreserve.gov/releases/h10/hist/}{H.10 foreign exchange rates}.
+Historical tables for the \href{https://www.federalreserve.gov/releases/h10/hist/dat00_eu.htm}{euro}
+and the \href{https://www.federalreserve.gov/releases/h10/hist/dat00_hk.htm}{Hong Kong dollar}. Snapshot dated 21 December 2026.
+\end{thebibliography}
+\end{document}

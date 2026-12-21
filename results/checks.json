@@ -1,0 +1,23 @@
+{
+  "direct_cases": 108,
+  "direct_max_abs": 7.632783294297951e-17,
+  "lazy_cases": 36,
+  "lazy_max_relative": 6.661338147750939e-15,
+  "precision_max_relative": 4.564112787969122e-49,
+  "gaussian_repeated_precision_max_relative": 2.1625154662595964e-83,
+  "crossing": 0.5251096239581392,
+  "ecb": {
+    "raw": 4098,
+    "complete": 4098,
+    "returns": 4097,
+    "sha256": "734503e8210fc4b152bccd7085f0c681ac0db25545136f364a571f964a0388ae"
+  },
+  "h10": {
+    "raw": 4175,
+    "complete": 4002,
+    "returns": 4001,
+    "sha256": "1fa449807e4af3ffacdca4d361fe5139b95a1ac2b4f511975813bf0704bfe3f7"
+  },
+  "min_fx_benchmark": 3.778815465010586e-10,
+  "max_fx_omitted_mass": 7.580100745996933e-78
+}
