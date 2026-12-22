@@ -7,11 +7,15 @@ lean --trust=0 -DwarningAsError=true formal/Exchange.lean
 python formal/check.py
 ```
 
-The second command runs the first and checks one axiom report for every named theorem. Pass `--lean PATH` if the pinned binary is outside PATH. It writes [lean_check.json](../results/lean_check.json), including the source hash with normalised line endings. The report includes 29 named declarations, including supporting lemmas. The only permitted dependencies are the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`. The file contains no custom axioms, placeholders or native evaluation proofs.
+The second command runs the first and checks one axiom report for every named theorem. Pass `--lean PATH` if the pinned binary is outside PATH. It writes [lean_check.json](../results/lean_check.json), including the source hash with normalised line endings. The report includes 57 named declarations, including supporting lemmas. The only permitted dependencies are the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`. The file contains no custom axioms, placeholders or native evaluation proofs.
+
+## Distribution and integrity
+
+[The workflow](../.github/workflows/verify.yml) retrieves the full [Lean 4.24.0 Windows zip](https://github.com/leanprover/lean4/releases/tag/v4.24.0). It checks the SHA-256 recorded in the [official asset metadata](https://api.github.com/repos/leanprover/lean4/releases/tags/v4.24.0), extracts to a fresh directory, then compares the 1,764 files of the local core with that distribution via a sorted SHA-256 manifest. No local file paths are part of the manifest. The workflow uses that complete distribution for the proof check and compares the resulting JSON with the committed report. You can also use `python formal/verify_bundle.py --archive PATH --extract-to NEW_DIRECTORY`. The `--core DIRECTORY` mode checks just the component fingerprint.
 
 ## What to compare with the paper
 
-The identities hold in an arbitrary commutative ring. The inequalities additionally assume a compatible linear order. No specialisation to a finite sample of rational or floating-point inputs is used.
+The algebraic identities hold in an arbitrary commutative ring. The inequalities additionally assume a compatible linear order. No specialisation to a finite sample of rational or floating-point inputs is used.
 
 | Manuscript | Declaration | Mathematical content and boundary |
 |---|---|---|
@@ -22,10 +26,15 @@ The identities hold in an arbitrary commutative ring. The inequalities additiona
 | Theorem 4, (31) | `placement_bound` | Given the cost comparison at the selected step, placement equations and alignment, derive the squared rank gap. Construction of the functionals and validity of the external comparison are outside the file. |
 | Theorem 4, before (32) | `rectangle_overlap` | From retained target energy between $(1+d)E/2$ and $E$ and squared loss at most $d^2 E$, obtain overlap at least $(1-d)E/2$ for $d>0$. The list ranges over all entries in the rectangle. The weight maps, tail estimate and cosine normalisation are paper arguments. |
 | Proposition 3, (33) | `cauchy`, `diagonal_contraction`, `mode_bound`, `width_from_modes` | For two lists of supplied unit singular directions, bounded matching weights, mode counts, energy cap and expanded loss inequality, prove $(1-d^2)E\le 2rK^2$. In Lean, `k2` denotes $K^2$. The paper identifies these inputs using the SVD on the two cuts. |
+| First-date payoff | `monitoring_moment`, `power_gap`, `finite_price_bound`, `monitoring_call` | The four-branch recursion gives the exact second moment and a finite upper bound on the squared normalised call price. In Lean the positive-part payoff is covered by the more general condition that its value equals either zero or the difference on each path. The bound keeps the unnormalised mass factors. |
+| Theorem 2(iv) | `moving_strike_criterion` | Combines the regular and one-jump equivalences on arbitrary index sets. Both equivalences and the two scale-separation implications are assumptions. This verifies the selection argument for oscillating sequences. |
+| Theorem 4, (30) | `crossing_lower_limit`, `crossing_upper_limit`, `crossing_limit` | Uses growth, rounding, the positive-gap placement comparison and a relative upper bound for padded dimensions. The two inequalities for every positive multiplier amount to convergence of the log-width ratio to one over the reals. It does not construct the comparison or the upper approximation. |
+| Lemma 4 and Theorem 5 | `weighted_relabelling` | Proves existence of a budget-preserving choice for any finite family that covers each row once from each initial label. The four-axis action, dropping empty coordinates, and Pei's flat theorem are supplied in the paper. |
+| Corollary 3, (36) | `size_window`, `finite_threshold`, `spectral_threshold`, `two_thresholds` | For every positive integer power the two eventual threshold tests are equivalent. Only eventual $0\le q_n\le1/2$ is required. In this row `Negligible f g` means $Cf_n<g_n$ eventually for every $C>0$ and `Escapes` means eventual exceedance of each positive constant. |
 | Corollary 3 | `cubic_scale` | Denominator-free finite identity for the factor 64 in Appendix B. The passage to limits uses Theorems 1 and 2 in the paper. |
 
 ## Scope
 
-The probabilistic convergence results, the existence of an SVD, the spectral comparison in arithmetic tensor geometry, the exact crossing construction and the asymptotic width statement remain outside the machine-checked proof. The algebraic inputs are hypotheses in the relevant declarations. The script checks the Lean file and the recorded dependencies. It cannot establish that the manuscript uses each lemma correctly, that an empirical model is appropriate or that the results have priority.
+The underlying probability limits, the existence of an SVD, the spectral comparison in arithmetic tensor geometry and the exact crossing constructions remain outside the machine-checked proof. The rank limit is checked conditional on the hypotheses above. The algebraic inputs are hypotheses in the relevant declarations. The script checks the Lean file and the recorded dependencies. It cannot establish that the manuscript uses each lemma correctly, that an empirical model is appropriate or that the results have priority.
 
-The numerical experiments run separately through [code/atg.py](../code/atg.py). They include degenerate correlations and test actual count arrays. They do not enter the Lean proofs.
+The numerical experiments run separately through [code/atg.py](../code/atg.py) and [code/weighted.py](../code/weighted.py). They include degenerate correlations and test actual count arrays. They do not enter the Lean proofs.

@@ -1,4 +1,4 @@
-"""Check the four printed tables, selected prose figures and source completeness."""
+"""Check the five printed tables, selected prose figures and source completeness."""
 from pathlib import Path
 import csv
 import math
@@ -71,9 +71,20 @@ small = rows("atg_small")
 assert len(small)==55 and all(r["terminal_integer_match"]=="True" for r in small)
 assert max(float(r["max_basis_error"]) for r in small) < 2e-13
 assert max(float(r["max_price_gap"]) for r in small) < 5e-15
+shifts = rows('weighted_shifts')
+assert len(shifts) == 12 and sum(int(r["shifts"]) for r in shifts) == 480
+assert all(float(r["best_kappa"]) <= float(r["flat_kappa"])+1e-12 for r in shifts)
+for i,(a,b,rho) in enumerate([(2,3,.5),(3,3,.875),(5,7,.5),(7,7,.5)]):
+    r = next(r for r in shifts if (int(r["a"]), int(r["b"]), float(r["rho"])) == (a,b,rho))
+    cells = [str(a), str(b), format(rho, ".3f")]
+    cells += [format(float(r[k]),".4f") for k in ("flat_kappa","unshifted_kappa","best_kappa")]
+    cells += [r["best_rank_1"], r["best_rank_2"]]
+    assert tab("weights")[i] == cells
+lean_data = json.loads((root/'results/lean_check.json').read_text(encoding='utf-8'))
+assert str(lean_data['named_theorems']) + ' named theorems' in tex
 bib=re.findall(r'\\bibitem\{(\w+)\}',tex)
 cited=set(v for block in re.findall(r'\\cite(?:\[[^\]]*\])?\{([^}]+)\}',tex) for v in block.split(','))
-assert set(bib)==cited and len(set(bib))==len(bib)==29
+assert set(bib)==cited and len(set(bib))==len(bib)==30
 for fn in re.findall(r'\\includegraphics\[[^\]]+\]\{([^}]+)\}',tex):
     assert (root/fn).stat().st_size>10000
-print('Four manuscript tables, selected prose, 29 references and experiment counts verified.')
+print('Five manuscript tables, selected prose, 30 references and experiment counts verified.')

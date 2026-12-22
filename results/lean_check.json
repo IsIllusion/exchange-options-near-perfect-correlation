@@ -5,8 +5,8 @@
     "-DwarningAsError=true"
   ],
   "file": "formal/Exchange.lean",
-  "source_sha256_lf": "e1e51424413a664933a941c1009005b23811e6138ffb9cd136848b19a1a7071d",
-  "named_theorems": 29,
+  "source_sha256_lf": "7eed30eb5789617019b509e5a6bfbcb2a71e81f135b290a139ed65518b09e6f8",
+  "named_theorems": 57,
   "axiom_dependencies": {
     "total_zero": [
       "propext"
@@ -140,6 +140,144 @@
       "propext"
     ],
     "width_from_modes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "half_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "geom_ge_one": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "size_window": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "mul_power": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "power_facts": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "finite_threshold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "spectral_threshold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "two_thresholds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "deficit_at_scale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "crossing_lower_limit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "crossing_upper_limit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "crossing_limit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "total_scale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "total_map": [
+      "propext"
+    ],
+    "total_perm": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "total_positive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "exists_below_mean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "weighted_relabelling": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "moving_strike_criterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "mass_scale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "product_moment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "monitoring_moment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "power_gap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "monitoring_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "mass_positive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "mass_one": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "finite_price_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "monitoring_call": [
       "Classical.choice",
       "Quot.sound",
       "propext"

@@ -69,7 +69,7 @@ pdfsubject={Relative pricing error, cubic convergence and crossed tensor ranks}]
 \maketitle
 \begin{abstract}
 \noindent
-Two assets can have nearly identical returns and an exchange option worth very little. We ask how accurately a four-branch tree prices the option relative to its Gaussian benchmark. Write \(q=(1-\rho)/2\) for the probability of opposite signs. A Gaussian plus a scaled difference of Poisson counts describes the local price curve. Uniform local relative accuracy is equivalent to \(\eta/(1+nq)\to0\), where \(\eta\) is the variance share of opposite signs. At a fixed positive log strike, when the squared volatility gap is \(O(q)\), the criterion becomes \(nq^3\to\infty\). A second route is possible at moving strikes below one jump. We then study a two-date count law. For equal blocks and fixed relative error in a weighted norm, arithmetic tensor geometry gives a common rank of \(\min(n,1/q)^{\sqrt2+o(1)}\) on two specified cuts. Yet a rank-one swap on one cut preserves every terminal price exactly. Historical exchange-rate calibrations illustrate both the price error and the loss of intermediate information.
+Two assets can have nearly identical returns and an exchange option worth very little. We ask how accurately a four-branch tree prices the option relative to its Gaussian benchmark. Write \(q=(1-\rho)/2\) for the probability of opposite signs. A Gaussian plus a scaled difference of Poisson counts describes the local price curve. Uniform local relative accuracy is equivalent to \(\eta/(1+nq)\to0\), where \(\eta\) is the variance share of opposite signs. At a fixed positive log strike, when the squared volatility gap is \(O(q)\), the criterion becomes \(nq^3\to\infty\). A second route is possible at moving strikes below one jump. We then study a two-date count law. For equal blocks and fixed relative error in a weighted norm, arithmetic tensor geometry gives a common rank of \(\min(n,1/q)^{\sqrt2+o(1)}\) on two specified cuts. For bounded cancellation the order rises to \(\min(n,1/q)^2\). We give a finite tradeoff for growing budgets. Yet a rank-one swap on one cut preserves every terminal price exactly. Historical exchange-rate calibrations illustrate both the price error and the loss of intermediate information.
 \par\medskip
 \noindent\textit{Keywords}\quad Exchange options, lattice convergence, precise deviations, tensor rank\par
 \noindent\textit{JEL classification}\quad C63, G13 \qquad \textit{MSC 2020}\quad 91G60, 60F10, 60F05
@@ -104,7 +104,7 @@ Carr and Madan \cite{cm} use an independent exponential under the share measure 
 Friz, Gerhold and Pinter \cite[Thms.~2.5, 6.2--6.3]{fgp} give moderate-deviation call asymptotics. Their refined density-based result and their leading logarithmic result address different levels of accuracy. Mijatovi\'c and Tankov \cite[Prop.~2 and Cor.~4]{mt} separate diffusion and jump terms at moving strikes for a fixed L\'evy model. Both the frequency and size of our jumps vary. The comparison price also assigns the jump variance to its Gaussian component.
 
 \topic{Count spectra and tensor geometry.}
-The sign-product basis is the fair-binomial case of the Krawtchouk expansion \cite{dg}. The crossing construction \cite{eg}, the shared-label bound \cite{atg} and its rectangular application \cite{latent} supply the geometric ingredients. Our use of them concerns a particular pricing norm on block counts. We give the reduction, an exact terminal alternative and a translation to the two price thresholds.
+The sign-product basis is the fair-binomial case of the Krawtchouk expansion \cite{dg}. The crossing construction \cite{eg}, the shared-label bound \cite{atg} and its rectangular application \cite{latent} supply the geometric ingredients. Pei \cite{pei} proves a budget-dependent bound for flat weights, a weighted overlap test and asymptotic results under information concentration. We use his flat theorem and a simultaneous relabelling to control the finite budget after weighting and truncation. Our application concerns a pricing norm on block counts. We give the reduction, an exact terminal alternative and a translation to the two price thresholds.
 
 Our search found no exact statement of the two criteria below for this tree. In particular, the boundary multiplier is an application of existing probability theory. The scope of the claim is the full price classification, including the two regimes beyond the expansion, the second route for shrinking strikes and explicit failures under changes of assumption. The accompanying search record distinguishes full-text comparisons from abstract-level screening.
 
@@ -731,7 +731,7 @@ indices of block \(m\) on both copies of its axis. The lost fraction of its squa
  \frac{x^{d_m(c)}-x^{m+1}}{1-x^{m+1}}
  \le x^{d_m(c)}\le e^{-c}.
 \]
-Consequently the retained rectangle contains at least \(1-2e^{-c}\) of \(\mathcal E\). For the lower bound choose \(c=\log(4/(1-\delta))\) with natural logarithm, and let subscript \(0\) denote this restriction in the basis \eqref{eq:diag}. Any feasible \(Z\) satisfies
+Consequently the retained rectangle contains at least \(1-2e^{-c}\) of \(\mathcal E\). For the lower bound take \(c\ge\log(4/(1-\delta))\) with natural logarithm, and let subscript \(0\) denote this restriction in the basis \eqref{eq:diag}. Any feasible \(Z\) satisfies
 \[
  \langle Z_0,T_0\rangle
  \ge\|T_0\|_F^2-\delta\sqrt{\mathcal E}\,\|T_0\|_F
@@ -747,7 +747,7 @@ The weights are multiplied into the approximation. No division by a small eigenv
 \(\log_2 R_\delta\ge\mathcal G-O_\delta(\sqrt{\mathcal G})\).
 
 \emph{Matching upper bound.}
-Choose \(c=\max\{1,\log(2/\delta^2)\}\), so zeroing the discarded entries costs at most \(\delta\) in relative norm. On this rectangle, exact matching labels followed by the two diagonal maps reproduce \(T_0\). To justify the dimension rounding, pass to any subsequence on which \((\log_2 d_a,\log_2 d_b)/\mathcal G\to(t,u)\). The limit has nonnegative coordinates and unit length, since \(\mathcal G\to\infty\). When both are positive, the unshifted construction in \cite[Thm.~4.1]{eg} at index \(\lceil(1+\epsilon)\mathcal G\rceil\) supplies two larger alphabets with common log rank at most \((1+\epsilon)\mathcal G+o(\mathcal G)\). Project away surplus coordinates and then let \(\epsilon\downarrow0\). If one coordinate vanishes, the single-cut rank \(d_a d_b\) already gives this upper exponent. Compactness proves the claim for every sequence. Finally \(1-x=4q(1-q)\) gives the stated equal-split scale.
+Take \(c\ge\max\{1,\log(2/\delta^2)\}\), so zeroing the discarded entries costs at most \(\delta\) in relative norm. On this rectangle, exact matching labels followed by the two diagonal maps reproduce \(T_0\). To justify the dimension rounding, pass to any subsequence on which \((\log_2 d_a,\log_2 d_b)/\mathcal G\to(t,u)\). The limit has nonnegative coordinates and unit length, since \(\mathcal G\to\infty\). When both are positive, the unshifted construction in \cite[Thm.~4.1]{eg} at index \(\lceil(1+\epsilon)\mathcal G\rceil\) supplies two larger alphabets with common log rank at most \((1+\epsilon)\mathcal G+o(\mathcal G)\). Project away surplus coordinates and then let \(\epsilon\downarrow0\). If one coordinate vanishes, the single-cut rank \(d_a d_b\) already gives this upper exponent. Compactness proves the claim for every sequence. Finally \(1-x=4q(1-q)\) gives the stated equal-split scale.
 \end{proof}
 
 \topic{Scope of the bound.}
@@ -780,7 +780,44 @@ Write \(s=\|Z\|_F^2\), \(u=\langle U,T\rangle\) and \(v=\langle V,T\rangle\). On
 Divide by \(s>0\). For the upper bound use the same rectangle as in Theorem~\ref{thm:atg} on the first cut only, with \(V=0\), so \(\kappa=1\). Inequality~\eqref{eq:geom} bounds the number of retained entries. The exponent for \(\kappa\) follows by taking logarithms in the lower bound.
 \end{proof}
 
-This estimate uses elementary matrix inequalities. Its upper bound allows signed entries. Only the lower bound automatically carries over to a requirement of nonnegative components. The estimate concerns the norms of the two complete summands, independent of how each is split into matrix factors.
+The lower estimate also follows from the weighted overlap test of \cite[Sec.~4]{pei} by taking a threshold just below the smallest information value, since the largest normalised singular weight is \(1/\sqrt{\mathcal E}\). Its upper bound allows signed entries. Only the lower bound automatically carries over to a requirement of nonnegative components. The estimate concerns the norms of the two complete summands, independent of how each is split into matrix factors.
+
+\subsection{A growing cancellation budget}\label{sec:growing}
+The fixed-budget estimate leaves open what happens if more cancellation becomes affordable on a finer grid. Pei \cite{pei} bounds the cost of an exact crossing for equal dyadic alphabets. His budget is \(C=(\|U\|_F+\|V\|_F)/\|Z\|_F\), so \(\kappa\le C\le\sqrt2\,\kappa\). His weighted result uses concentration of the information in the squared singular values. Here we need a finite inequality for unequal blocks, including spectra with appreciable variation within the retained rectangle. Direct diagonal scaling can increase the norm ratio. The following choice of labels avoids that increase.
+
+\begin{lemma}[Relabelling before weighting]\label{lem:shift}
+Let \(Y_{ijuv}=\1_{\{i=u,j=v\}}\) on alphabets of sizes \(D_1,D_2\). Suppose \(Y=U+V\) on the two cuts. For real weights \(f_i,g_j\), each vector nonzero, the target \(f_i g_jY_{ijuv}\) admits a decomposition with no larger designated ranks and no larger \(\kappa\). Indices with zero weights may be removed from both copies of each alphabet.
+\end{lemma}
+\begin{proof}
+Put \(H_{ij}=\sum_{u,v}(U_{ijuv}^2+V_{ijuv}^2)\), \(w_{ij}=f_i^2g_j^2\) and \(W=\sum_{ij}w_{ij}\). Apply a cyclic shift \(z\) to both \(i,u\) and \(t\) to both \(j,v\), with addition modulo the respective sizes. This fixes \(Y\). Multiply axes one and two by \(f\) and \(g\). These are separate linear maps on the four axes. Before removing any coordinates, the new sum has squared norm \(W\), and averaging the sum of the two squared branch norms gives
+\[
+ \frac{1}{D_1D_2}\sum_{z,t}\sum_{i,j} w_{ij} H_{i+z,j+t}
+ = W\,\frac{\sum_{i,j} H_{ij}}{D_1D_2}=W\kappa(U,V)^2.
+\]
+At least one shift meets this bound. Removing unused coordinates can only decrease branch norms and leaves the norm of the sum unchanged. This last property is specific to the exact padded target.
+\end{proof}
+
+\begin{theorem}[Finite tradeoff for two blocks]\label{thm:trade}
+Fix \(0<\delta<1\), let \(c=\max\{1,\log(2/\delta^2)\}\), \(d_1=d_a(c)\), \(d_2=d_b(c)\) and \(\kappa_0=\tfrac14\log_2(8/5)\). For
+\(1\le K\le \min(d_1,d_2)^{\kappa_0}\),
+\begin{equation}\label{eq:trade}
+ \frac{(1-\delta^2)\mathcal E}{2K^2}
+ \ \le\ R_{\delta,K}\ \le\
+ \min\!\left\{d_1d_2,\frac{32d_1d_2}{K^2}\right\}
+ \ \le\ \frac{128(c+1)^2\mathcal E}{K^2}.
+\end{equation}
+The constants are independent of both block lengths and of \(\rho\). In particular the order is \(M_a M_b/K^2\) throughout this range.
+\end{theorem}
+\begin{proof}
+The lower and first upper bounds are Proposition~\ref{prop:budget}. Round \(d_i\) up to \(D_i=2^{\lceil\log_2 d_i\rceil}\), and put \(D=\min(D_1,D_2)\). Pei's flat theorem \cite[Secs.~1--3]{pei} supplies an exact \(D\)-by-\(D\) crossing with \(C\le K\) and common width at most \(8D^2/K^2\), since \(K\le D^{\kappa_0}\). For the larger alphabet tensor both summands with an identity of size \(\max(D_1,D_2)/D\) on the two copies of its index. This multiplies the ranks by that size and every Frobenius norm by its square root. The resulting width is at most \(8D_1D_2/K^2\), with \(\kappa\le K\).
+
+Apply Lemma~\ref{lem:shift} with the retained powers of \(\rho\) extended by zeros. After restriction the sum agrees exactly with the retained rectangle. Embedding it by zeros in the original basis costs at most \(\delta\) in relative error by the tail estimate in Theorem~\ref{thm:atg}. The orthogonal changes back to counts preserve both norms and ranks. Now use \(D_i<2d_i\) and \eqref{eq:budget}.
+\end{proof}
+
+The interval in Theorem~\ref{thm:trade} comes from the available flat construction. We make no extrapolation to larger budgets. In particular for equal blocks \(\kappa_0\simeq0.1695\) is smaller than \(1-1/\sqrt2\simeq0.2929\), the necessary exponent in Proposition~\ref{prop:budget} for reaching the unrestricted rate.
+
+\topic{Why the relabelling matters.}
+On a square alphabet write \(F\) for the swap of the two labels and \(\Gamma\) for transposition of the second matrix factor. Take \(U=F^\Gamma\), \(V=I-U\). Then \(U_{ijuv}=\1_{\{i=j,u=v\}}\), while \(V^\Gamma=I-F\) has rank \(D(D-1)/2\) on an alphabet of size \(D\). For \(D=8\), two blocks of seven steps and \(\rho=1/2\), the flat value of \(\kappa\) is \(1.6583\). Unshifted scaling increases it to \(3.0660\). Shifting the second label by four reduces it to \(1.0323\) with the same output. We enumerated 480 shifts across 12 weighted examples, including unequal blocks. Every example reproduced the mean identity and retained the target entries. This tests the relabelling lemma independently of the construction used for \eqref{eq:trade}.
 
 \subsection{What the spectrum says about time discretisation}
 \begin{cor}[Two accuracy tests from one spectrum]\label{cor:spectral}
@@ -792,6 +829,13 @@ Let \(a=\lfloor n/2\rfloor\), \(s_n=S_a(\rho^2)\) and \(h^2=O(q)\). For the orig
 \begin{proof}
 The share \(\eta\) is bounded away from zero. By \eqref{eq:geom}, \(s_n\asymp\min(n,1/q)\), whence the two vanishing tests are equivalent to \(nq\to\infty\) and \(nq^3\to\infty\), respectively. Apply Theorem~\ref{thm:local} and Corollary~\ref{cor:compact}. For finite \(\xi\), \(s_n/n\to0\), so \(nq\to\infty\) and \(4qs_n=(1-x^{a+1})/(1-q)\to1\). Thus \(k^4/(nq^3)\to64k^4\xi\). For infinite \(\xi\), \(s_n\le1/(4q(1-q))\) forces \(1/(nq^3)\to\infty\). Theorem~\ref{thm:wing} gives \eqref{eq:specprice} in both cases.
 \end{proof}
+
+The equivalences can also be proved without extracting a limiting correlation scale. In fact, for any integer \(d\ge1\), \(C>0\) and \(0\le q\le1/2\),
+\begin{equation}\label{eq:finite}
+ nq^d>C\ \Longrightarrow\ n>C s_n^d,\qquad
+ n>(4+8^d C)s_n^d\ \Longrightarrow\ nq^d>C .
+\end{equation}
+To see this, \(s_n\ge1\) and \(qs_n\le1\) by \eqref{eq:geom}, giving the first implication. For the second put \(u=\lfloor n/2\rfloor+1\). Then \(u\ge n/2>2s_n\). The geometric lower bound gives \(u\le s_n+4uqs_n\), hence \(8qs_n>1\). Multiply \(n>8^dCs_n^d\) by \(q^d\). Thus \(s_n^d/n\to0\) if and only if \(nq^d\to\infty\), even for oscillating sequences. Only \(d=1,3\) are linked to prices by the present analysis.
 
 For \(q=n^{-\alpha}\), \(\alpha>0\), the crossed-width exponent in base \(n\) is \(\sqrt2\min(\alpha,1)\). Local convergence holds for \(\alpha<1\), and fixed positive strike convergence for \(\alpha<1/3\). The exponent alone loses information at the boundary. For example \(q=n^{-1/3}(\log n)^d\) gives the same width exponent for every fixed \(d\). At equal constant volatilities the fixed-strike ratio tends to one, a constant greater than one, or infinity according as \(d>0,d=0,d<0\). The spectral scale records the logarithmic factor. This link between the two problems uses the common disagreement probability. The pricing theorems do not depend on ATG.
 
@@ -821,9 +865,10 @@ The local test asks whether a material share of the variance is carried by only 
 
 For moving strikes there is another route. A single rare move can match the Gaussian premium when \(D\to0\), even with \(\Lambda\to\infty\). Outside the balanced case the cubic condition may cease to be necessary. Matching the same covariance with rotated factors can even reverse the boundary correction. For an implementation, the relevant checks are the actual branch law, the strike in units of \(w\), the expected count \(nq\), and the absolute price alongside the ratio. None of the asymptotic conditions specifies a universal finite step count for a desired tolerance.
 
-For the monitored count law, the number of appreciable modes in one half of the tree tracks both pricing thresholds. Preserving all two-date claims in the specified norm requires growing ranks on the two allowed cuts. Swapping the blocks of one asset preserves every European price at rank one for even horizons. This distinction matters when choosing what to compress. A useful next question is which smaller families of monitored payoffs still force a growing rank under a conditional martingale constraint. Uniform finite-sample error bounds near the cancellation in \eqref{eq:general} also remain open.
+For the monitored count law, the number of appreciable modes in one half of the tree tracks both pricing thresholds. Preserving all two-date claims in the specified norm requires growing ranks on the two allowed cuts. Over the budget range of Theorem~\ref{thm:trade}, the required width has order \(M_aM_b/K^2\). The sharp tradeoff at larger budgets remains unresolved here. Swapping the blocks of one asset preserves every European price at rank one for even horizons. This distinction matters when choosing what to compress. A useful next question is which smaller families of monitored payoffs still force a growing rank under a conditional martingale constraint. Uniform finite-sample error bounds near the cancellation in \eqref{eq:general} also remain open.
 
 
+\clearpage
 \appendix
 \section{Numerical procedures and reproducibility}\label{sec:num}
 \subsection{A positive recurrence for very small prices}
@@ -870,31 +915,49 @@ We compute the last two columns of Table~\ref{tab:atg} from
 \]
 The historical input changes only the two volatilities and the paired-sign probabilities. Separate marginal and unit-mean checks precede each evaluation. The case \(a=1\) admits the exact two-price check in Section~\ref{sec:atg}. For the first-cut rank, multiplicity at exponent \(j\) of \(x^j\) is \(1+\min(j,2a-j)\). Counting these values avoids an ill-conditioned numerical rank test on a \(16{,}641\)-square matrix.
 
+\subsection{Checking the cancellation budget after weighting}
+For the example following Theorem~\ref{thm:trade}, the flattened first component has rank one. On the second cut the directions with negative swap eigenvalue span the antisymmetric matrices. Counting them gives the stated second rank. For the full square, \(\|U\|_F^2=D^2\), \(\|V\|_F^2=2D^2-2D\) and \(\|U+V\|_F^2=D^2\), so \(\kappa^2=3-2/D\).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Selected simultaneous shifts. Each row gives the two block lengths, the correlation, the flat norm ratio, the ratio after direct scaling, the best ratio over cyclic shifts, and the two ranks at a minimising shift.}\label{tab:weights}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+\(a\) & \(b\) & \(\rho\) & Flat & Direct & Best & Rank of \(U\) & Rank of \(V\)\\
+\midrule
+2 & 3 & 0.500 & 1.5811 & 1.8566 & 1.1383 & 1 & 6\\
+3 & 3 & 0.875 & 1.5811 & 1.6218 & 1.5565 & 1 & 6\\
+5 & 7 & 0.500 & 1.6583 & 2.6460 & 1.0231 & 1 & 27\\
+7 & 7 & 0.500 & 1.6583 & 3.0660 & 1.0323 & 1 & 28\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The script \texttt{code/weighted.py} pads both alphabets to the smallest possible common power of two, enumerates the \(D^2\) shifts, then evaluates the two norm ratios before and after removing padded output coordinates. It checks the pre-projection mean of the squared ratio against \(3-2/D\), the reconstructed tensor entry by entry and both rank caps. Table~\ref{tab:weights} reports the post-projection ratios. Rank counts use an absolute singular-value cutoff of \(10^{-11}\) on these small arrays. The average controls the best choice, and gives no such guarantee for the zero shift.
+
 \clearpage
 \section{What Lean checks}\label{sec:lean}
-The accompanying file \texttt{formal/Exchange.lean} uses Lean 4.24.0 with its core library \texttt{Init}. The 29 named declarations include supporting lemmas. They are statements over commutative rings or linearly ordered commutative rings, with finite sums represented by lists. The verification script checks the dependencies of every declaration. No proof placeholders or user axioms occur. We describe the boundary of each calculation so that the overall theorems can be assessed separately.
+The accompanying \texttt{formal/Exchange.lean} uses Lean 4.24.0 and its core library \texttt{Init}. It contains 57 named theorems including auxiliary lemmas. The script invokes the compiler with trust level zero, treats warnings as errors and inspects every reported dependency. No proof placeholders or project axioms occur. Algebraic identities use commutative rings. Inequalities and sequence tests use linearly ordered commutative rings.
 
 \topic{From signs to counts.}
-Write \(e_r\) for the unnormalised sum of the products of \(r\) signs. Adding a sign \(z\) sends \(e_r\) to \(e_r+ze_{r-1}\), with \(e_{-1}=0\). The recursive expectation assigns weight \(1-q\) to each equal-sign branch and \(q\) to each unequal branch. The total mass is \(2^m\). If \(B_m(r,s)\) denotes the weighted sum of \(e_r e_s\) across the two assets, \texttt{moment\_step} and \texttt{sign\_spectrum} give
+Write \(e_r\) for the unnormalised sum of the products of \(r\) signs. Adding a sign \(z\) replaces \(e_r\) by \(e_r+ze_{r-1}\), with \(e_{-1}=0\). Give each equal-sign branch weight \(1-q\) and each unequal branch weight \(q\). Their mass after \(m\) steps is \(2^m\). For the resulting weighted sum \(B_m(r,s)\) of \(e_re_s\) across assets, \texttt{moment\_step} and \texttt{sign\_spectrum} prove
 \[
  B_{m+1}(r,s)=2B_m(r,s)+2\rho B_m(r-1,s-1),\qquad
- B_m(r,s)=2^m\1_{\{r=s\}}\binom mr\rho^r .
+ B_m(r,s)=2^m\1_{\{r=s\}}\binom mr\rho^r.
 \]
-Negative indices in the recurrence give zero. Division by \(2^m\) and the two normalising square roots gives the basis calculation in Lemma~\ref{lem:spectrum} for \(r,s\le m\). The passage from these moments to an orthogonal matrix on count states is made in the paper. The theorem \texttt{swap\_price} permutes two finite sums for arbitrary count tables and arbitrary terminal payoff. The odd-horizon irreducibility argument remains a paper proof.
+Normalisation and identification with count coordinates are made in Lemma~\ref{lem:spectrum}. The theorem \texttt{swap\_price} handles finite sums of every terminal payoff. The odd-case polynomial factorisation remains a paper argument. For the half-date payoff, \texttt{monitoring\_moment} and \texttt{monitoring\_call} prove the second moment formula and a bound on the square of the price directly from the four branches, with the mass factors cleared. The Gaussian limit under the swap uses the central limit theorem in the paper.
 
-\topic{From a truncated tensor to a bound.}
-The theorem \texttt{rectangle\_overlap} takes the retained energy and squared error inequalities as hypotheses and proves the inner product bound before \eqref{eq:cos}. It uses the nonnegative squared norm of \(Z_0-T_0+\delta T_0\). The theorem \texttt{placement\_bound} derives the squared gap in \eqref{eq:external} from the external spectral comparison, the two squared distance identities, alignment and the chosen step. It does not construct spectral functionals. The theorem \texttt{width\_from\_modes} proves the lower inequality in \eqref{eq:budget} given finite lists of unit singular vectors, the matching weights, the mode counts, the energy budget and the expanded loss bound. Existence and interpretation of the singular decompositions are supplied by ordinary linear algebra.
+\topic{The price thresholds.}
+The file verifies the variance identity, the fourth even-moment expression and \(64q^3(1-q)^3s_n^3=[1-(1-2q)^{2(a+1)}]^3\). The theorem \texttt{spectral\_threshold} proves the full sequence equivalence following \eqref{eq:finite} using eventual inequalities for every positive comparison constant. It assumes only eventual \(0\le q_n\le1/2\). For Theorem~\ref{thm:wing}(iv), \texttt{moving\_strike\_criterion} combines the two regime equivalences and the two implications separating their scales on arbitrary index sets. These four analytic inputs come from the paper. The change of measure, the saddlepoint estimates and the full price theorems remain outside the formalisation.
 
-\topic{From finite algebra to limits.}
-The file also verifies the variance identity, the even fourth-moment expression under \(h^2=q\beta_n\), the geometric identities and bounds, and
-\[
- 64q^3(1-q)^3s_n^3=[1-(1-2q)^{2(a+1)}]^3 .
-\]
-These identities support the calculations of Sections~\ref{sec:wing} and \ref{sec:atg}. The change of measure, the saddlepoint estimates, both price convergence theorems, the ATG and exact crossing inputs, and the limiting rank theorem have no end-to-end Lean proof here. The numerical checks use separate programs.
+\topic{The rank bounds.}
+The theorem \texttt{rectangle\_overlap} uses retained energy and loss to obtain the inner product before \eqref{eq:cos}. With one cutoff satisfying both tail tests, the padded log length \(J\) differs from \(\mathcal G\) by a bounded amount. The theorem \texttt{crossing\_limit} derives relative convergence of the log width given growth of \(\mathcal G\), rounding bounds, the placement comparison at the chosen step and the asymptotic padded upper construction. It includes the optimisation in \eqref{eq:external}. The spectral functionals, the exact crossing constructions and their tensor interpretations are external inputs.
+
+For \eqref{eq:budget}, \texttt{width\_from\_modes} takes unit singular directions, matching weights, mode counts, the energy cap and expanded loss as data. The singular decompositions themselves are supplied by linear algebra. For Lemma~\ref{lem:shift}, \texttt{weighted\_relabelling} proves the existence of a shift meeting the weighted bound given a family covering every row once per starting row. The action on four axes and the use of Pei's construction are paper arguments.
 
 \begingroup\small
 \topic{Suggested citation.}
-IsIllusion (2026). \emph{Exchange Options near Perfect Correlation: Relative pricing error, cubic convergence and crossed tensor ranks}. Working paper, version 1.1.0-draft, 22 December.
+IsIllusion (2026). \emph{Exchange Options near Perfect Correlation: Relative pricing error, cubic convergence and crossed tensor ranks}. Working paper, version 1.1.0, 22 December.
 \par\noindent\url{https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
 \par\noindent
 \textcopyright\ 2026 IsIllusion. \href{https://github.com/IsIllusion/exchange-options-near-perfect-correlation/blob/main/LICENSE}{MIT + NO CLAUDE License (MITNC-1.0)}. The source data retain their providers' terms.
@@ -906,7 +969,7 @@ IsIllusion (2026). \emph{Exchange Options near Perfect Correlation: Relative pri
 \fontsize{9.6}{11.25}\selectfont
 \setlength{\parskip}{0pt}
 \setlength{\parsep}{0pt}
-\setlength{\itemsep}{2.05pt}
+\setlength{\itemsep}{1.35pt}
 \bibitem{mar} W. Margrabe (1978).
 The value of an option to exchange one asset for another.
 \emph{Journal of Finance} 33, 177--186.
@@ -1028,5 +1091,8 @@ Seminar notes, 13 December, discussion of rectangular Fourier projectors.
 \bibitem{ey} C. Eckart and G. Young (1936).
 The approximation of one matrix by another of lower rank.
 \emph{Psychometrika} 1, 211--218. \doi{10.1007/BF02288367}.
+\bibitem{pei} Y. R. Pei (2026).
+\href{https://peabrane.github.io/files/pei-2026-crossing-cancellation.pdf}{The cost of cancellation in tensor crossings}.
+Version 1. \doi{10.5281/zenodo.25422934}.
 \end{thebibliography}
 \end{document}

@@ -1,10 +1,10 @@
 import Init
 
 /-!
-Finite parts of "Exchange Options near Perfect Correlation".
-Everything below is polymorphic in the scalar ring. The abstract hypotheses
-of the two reduction lemmas are explicit. No probability limits, spectral
-functionals, logarithms or external ATG results are built into these proofs.
+Selected results of "Exchange Options near Perfect Correlation".
+The algebra is generic in the scalar ring. The sequence criteria are
+phrased using eventual inequalities. The hypotheses of the analytic
+and geometric reductions are recorded where those inputs are needed.
 -/
 
 set_option autoImplicit false
@@ -424,7 +424,599 @@ theorem width_from_modes (w : ι → R) (U V : List (Mode R ι xs)) (s E r k2 d 
     hs hr (mode_bound U (Mode.coefficient w) Mode.σ r hc sizeU)
     (mode_bound V (Mode.coefficient w) Mode.σ r hc sizeV) budget loss
 
+/- Sequence comparisons. On the reals, for nonnegative sequences,
+   Negligible f g is f/g → 0 when g is eventually positive.
+   These definitions use order and multiplication alone. -/
+def Ultimately (P : Nat → Prop) : Prop := ∃ N, ∀ n, N ≤ n → P n
+
+def Escapes (f : Nat → R) : Prop :=
+  ∀ C : R, 0 < C → Ultimately (fun n => C < f n)
+
+def Negligible (f g : Nat → R) : Prop :=
+  ∀ C : R, 0 < C → Ultimately (fun n => C * f n < g n)
+
+def spectrumSize (q : Nat → R) (n : Nat) : R :=
+  geom ((1-2*q n)^2) (n/2)
+
+theorem half_count (n : Nat) :
+    (n : R) ≤ 2 * (((n/2 : Nat) : R) + 1) := by
+  have h : n = n/2 + n/2 ∨ n = n/2 + n/2 + 1 := by omega
+  have zeroOne : (0:R) ≤ 1 := OrderedRing.zero_le_one
+  rcases h with h | h
+  · have hc := congrArg (fun t : Nat => (t : R)) h
+    simp only [Semiring.natCast_add] at hc
+    grind
+  · have hc := congrArg (fun t : Nat => (t : R)) h
+    simp only [Semiring.natCast_add, Semiring.natCast_one] at hc
+    grind
+
+theorem geom_ge_one (x : R) (m : Nat) (hx : 0 ≤ x) (ht : x ≤ 1) :
+    1 ≤ geom x m := by
+  cases m with
+  | zero =>
+    rw [geom]
+    exact le_refl _
+  | succ m =>
+    have hh := OrderedRing.mul_nonneg hx (geom_bounds x m hx ht).2.1
+    rw [geom_rec]
+    grind
+
+/-- Sharp enough constants to transfer both limits, even for oscillating q. -/
+theorem size_window (n : Nat) (p : R) (hp : 0 ≤ p) (hhalf : 2*p ≤ 1) :
+    let s := geom ((1-2*p)^2) (n/2)
+    1 ≤ s ∧ p*s ≤ 1 ∧ (4*s < (n:R) → 1 < 8*(p*s)) := by
+  let x := (1-2*p)^2
+  let u := ((n/2 : Nat):R) + 1
+  let s := geom x (n/2)
+  have h0 : 0 ≤ x := OrderedRing.sq_nonneg
+  have pp := OrderedRing.sq_nonneg (a := p)
+  have aux := OrderedRing.mul_le_mul_of_nonneg_left hhalf hp
+  have gap : p ≤ 1-x := by
+    unfold x
+    grind
+  have cap : 1-x ≤ 4*p := by
+    unfold x
+    grind
+  have h1 : x ≤ 1 := by grind
+  have hs : 1 ≤ s := geom_ge_one x _ h0 h1
+  obtain ⟨hm, hn, _, hg, hl⟩ := geom_bounds x (n/2) h0 h1
+  have hpS := OrderedRing.mul_le_mul_of_nonneg_right gap hn
+  have z : (0:R) < 1 := OrderedRing.zero_lt_one
+  have hu : 0 ≤ u := by
+    unfold u
+    grind
+  have hs0 : 0 ≤ s := hn
+  have hcap := OrderedRing.mul_le_mul_of_nonneg_right cap (OrderedRing.mul_nonneg hu hs0)
+  change 1 ≤ s ∧ p*s ≤ 1 ∧ (4*s < (n:R) → 1 < 8*(p*s))
+  refine ⟨hs, by grind, ?_⟩
+  intro h
+  have hN : (n:R) ≤ 2*u := half_count n
+  have hL : u ≤ (1+u*(1-x))*s := hl
+  by_cases hd : 8*(p*s) ≤ 1
+  · have hz := OrderedRing.mul_le_mul_of_nonneg_left hd hu
+    grind
+  · grind
+
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem mul_power (x y : R) (j : Nat) : (x*y)^j = x^j*y^j := by
+  induction j with
+  | zero => simp only [Semiring.pow_zero, Semiring.one_mul]
+  | succ j ih =>
+    rw [Semiring.pow_succ, Semiring.pow_succ x, Semiring.pow_succ y, ih]
+    grind
+
+theorem power_facts (x : R) (j : Nat) (hx : 0 ≤ x) :
+    0 ≤ x^j ∧ (x ≤ 1 → x^j ≤ 1) ∧ (1 ≤ x → 1 ≤ x^j) := by
+  have ho : (0:R) ≤ 1 := OrderedRing.zero_le_one
+  induction j with
+  | zero =>
+    rw [Semiring.pow_zero]
+    grind
+  | succ j ih =>
+    rw [Semiring.pow_succ]
+    refine ⟨OrderedRing.mul_nonneg ih.1 hx, ?_, ?_⟩
+    · intro h
+      have := OrderedRing.mul_le_mul_of_nonneg_right (ih.2.1 h) hx
+      grind
+    · intro h
+      have := OrderedRing.mul_le_mul_of_nonneg_right (ih.2.2 h) hx
+      grind
+
+/-- The two finite implications use thresholds C and 4 + 8^d C. -/
+theorem finite_threshold (n j : Nat) (p s C : R)
+    (hc : 0 < C) (hp : 0 ≤ p) (h1 : 1 ≤ s) (hs : p*s ≤ 1)
+    (ht : 4*s < (n:R) → 1 < 8*(p*s)) :
+    (C < (n:R)*p^(j+1) → C*s^(j+1) < (n:R)) ∧
+    ((4+8^(j+1)*C)*s^(j+1) < (n:R) → C < (n:R)*p^(j+1)) := by
+  have h01 : (0:R) < 1 := OrderedRing.zero_lt_one
+  have spos : 0 < s := by grind
+  have s0 : 0 ≤ s := Preorder.le_of_lt spos
+  have n0 : (0:R) ≤ (n:R) := (geom_bounds (0:R) n (le_refl _) (by grind)).1
+  have ps0 := OrderedRing.mul_nonneg hp s0
+  have sd := (power_facts s (j+1) s0).2.2 h1
+  have sd0 : 0 < s^(j+1) := by grind
+  have p0 := (power_facts p (j+1) hp).1
+  have eight : (1:R) ≤ 8 := by grind
+  have e8 := (power_facts (8:R) (j+1) (by grind)).2.2 eight
+  constructor
+  · intro h
+    have hu := (power_facts (p*s) (j+1) ps0).2.1 hs
+    rw [mul_power] at hu
+    have hl := OrderedRing.mul_lt_mul_of_pos_right h sd0
+    have hb := OrderedRing.mul_le_mul_of_nonneg_left hu n0
+    grind
+  · intro h
+    have hS : s ≤ s^(j+1) := by
+      have hh := OrderedRing.mul_le_mul_of_nonneg_right ((power_facts s j s0).2.2 h1) s0
+      rw [Semiring.pow_succ]
+      grind
+    have ec : 0 < (8:R)^(j+1)*C := OrderedRing.mul_pos (by grind) hc
+    have ext := OrderedRing.mul_pos ec sd0
+    have hN : 4*s < (n:R) := by grind
+    have hps := ht hN
+    have hW := (power_facts (8*(p*s)) (j+1) (by grind)).2.2 (by grind)
+    rw [mul_power, mul_power p s] at hW
+    have cLow := OrderedRing.mul_le_mul_of_nonneg_left hW (Preorder.le_of_lt hc)
+    have hstrict : 0 < p^(j+1) := by
+      by_cases he : p^(j+1) = 0
+      · rw [he, Semiring.zero_mul, Semiring.mul_zero] at hW
+        grind
+      · grind
+    have upper : 8^(j+1)*C*s^(j+1) < (n:R) := by grind
+    have hfinal := OrderedRing.mul_lt_mul_of_pos_right upper hstrict
+    grind
+
+/-- Full convergence equivalence for arbitrary positive integer powers,
+    with no hypothesis that q, n*q or either test converges beforehand. -/
+theorem spectral_threshold (q : Nat → R) (j : Nat)
+    (h : Ultimately (fun n => 0 ≤ q n ∧ 2*q n ≤ 1)) :
+    Negligible (fun n => spectrumSize q n ^ (j+1)) (fun n => (n:R)) ↔
+    Escapes (fun n => (n:R)*q n ^ (j+1)) := by
+  obtain ⟨a, ha⟩ := h
+  have ho : (0:R) < 1 := OrderedRing.zero_lt_one
+  constructor
+  · intro lim C hC
+    have e8 := (power_facts (8:R) (j+1) (by grind)).2.2 (by grind)
+    have ge := OrderedRing.mul_pos (a := (8:R)^(j+1)) (by grind) hC
+    obtain ⟨b, hb⟩ := lim (4+8^(j+1)*C) (by grind)
+    refine ⟨a+b, ?_⟩
+    intro n hn
+    obtain ⟨hp, hh⟩ := ha n (by omega)
+    obtain ⟨h1, hs, ht⟩ := size_window n (q n) hp hh
+    exact (finite_threshold n j (q n) (spectrumSize q n) C hC hp h1 hs ht).2
+      (hb n (by omega))
+  · intro lim C hC
+    obtain ⟨b, hb⟩ := lim C hC
+    refine ⟨a+b, ?_⟩
+    intro n hn
+    obtain ⟨hp, hh⟩ := ha n (by omega)
+    obtain ⟨h1, hs, ht⟩ := size_window n (q n) hp hh
+    exact (finite_threshold n j (q n) (spectrumSize q n) C hC hp h1 hs ht).1
+      (hb n (by omega))
+
+theorem two_thresholds (q : Nat → R)
+    (h : Ultimately (fun n => 0 ≤ q n ∧ 2*q n ≤ 1)) :
+    (Negligible (spectrumSize q) (fun n => (n:R)) ↔ Escapes (fun n => (n:R)*q n)) ∧
+    (Negligible (fun n => spectrumSize q n ^ 3) (fun n => (n:R)) ↔
+      Escapes (fun n => (n:R)*q n ^ 3)) := by
+  have first := spectral_threshold q 0 h
+  simp only [Nat.zero_add, Semiring.pow_one] at first
+  exact ⟨first, spectral_threshold q 2 h⟩
+
+/-- Conditions that the two-cut placement supplies for a positive rank gap.
+    The last inequality contains the external spectral comparison. -/
+def Placement (A B J L P : R) : Prop :=
+  ∃ a b t r s : R, A*a+B*b = J ∧ (A+B)*t = J-L ∧
+    r^2 = 1-2*t*a+t^2 ∧ s^2 = 1-2*t*b+t^2 ∧
+    2*(A+B) ≤ 2*A*r+2*B*s+2*t*L+P
+
+/-- Eliminate the square-root remainder without introducing a square root.
+    G is the unrounded geometric length. J is the larger padded length. -/
+theorem deficit_at_scale (A B G J L P C : R)
+    (ha : 0 ≤ A) (hb : 0 ≤ B) (hj : G ≤ J) (hw : A+B ≤ 2*J)
+    (hl : 0 ≤ L) (hc : 0 < C) (hp : 0 < P)
+    (big : 2*C^2*P < G) (h : L < J → Placement A B J L P) :
+    C*(G-L) ≤ G := by
+  have hz : (0:R) < 1 := OrderedRing.zero_lt_one
+  have hcc : 0 < C^2 := OrderedRing.sq_pos (by grind)
+  have hcpp := OrderedRing.mul_pos hcc hp
+  have hg : 0 < G := by grind
+  by_cases too : G < C*(G-L)
+  · have cp := OrderedRing.mul_le_mul_of_nonneg_left hl (Preorder.le_of_lt hc)
+    have one : 1 < C := by
+      by_cases hle : C ≤ 1
+      · have := OrderedRing.mul_le_mul_of_nonneg_right hle (Preorder.le_of_lt hg)
+        grind
+      · grind
+    have short : L < J := by
+      by_cases hle : J ≤ L
+      · have h1 := OrderedRing.mul_le_mul_of_nonneg_left hj (Preorder.le_of_lt hc)
+        have h2 := OrderedRing.mul_le_mul_of_nonneg_left hle (Preorder.le_of_lt hc)
+        grind
+      · grind
+    obtain ⟨a,b,t,r,s,he,ht,hr,hs,hcst⟩ := h short
+    have hgaps := placement_bound A B a b J L P t r s ha hb he ht hr hs hcst
+    have ht0 : 0 ≤ J-G := by grind
+    have hcj := OrderedRing.mul_le_mul_of_nonneg_right (Preorder.le_of_lt one) ht0
+    have hj0 : 0 < J := by grind
+    have hgt : J < C*(J-L) := by grind
+    have hs1 := OrderedRing.mul_lt_mul_of_pos_left hgt hj0
+    have hs2 := OrderedRing.mul_lt_mul_of_pos_right hgt (show 0 < C*(J-L) by grind)
+    have hqw := OrderedRing.mul_le_mul_of_nonneg_right hw (Preorder.le_of_lt hp)
+    have hsq : (J-L)^2 ≤ 2*J*P := by grind
+    have hub := OrderedRing.mul_le_mul_of_nonneg_left hsq (Preorder.le_of_lt hcc)
+    have htj : 2*C^2*P < J := by grind
+    have hfin := OrderedRing.mul_lt_mul_of_pos_left htj hj0
+    grind
+  · grind
+
+/-- Conditional ATG lower limit. For real log sizes the conclusion says
+    liminf L/G ≥ 1. No limits for the two normalised side lengths are needed. -/
+theorem crossing_lower_limit (A B G J L : Nat → R) (P : R)
+    (hp : 0 < P) (growth : Escapes G)
+    (rows : Ultimately (fun n => 0 ≤ A n ∧ 0 ≤ B n ∧ G n ≤ J n ∧
+      A n+B n ≤ 2*J n ∧ 0 ≤ L n ∧ (L n < J n → Placement (A n) (B n) (J n) (L n) P))) :
+    ∀ C : R, 0 < C → Ultimately (fun n => C*(G n-L n) ≤ G n) := by
+  intro C hc
+  have h2 : 0 < C^2 := OrderedRing.sq_pos (by grind)
+  have hpos := OrderedRing.mul_pos h2 hp
+  obtain ⟨i, hi⟩ := growth (2*C^2*P) (by grind)
+  obtain ⟨j, hj⟩ := rows
+  refine ⟨i+j, ?_⟩
+  intro n hn
+  obtain ⟨ha,hb,hg,hw,hl,he⟩ := hj n (by omega)
+  exact deficit_at_scale _ _ _ _ _ _ _ ha hb hg hw hl hc hp (hi n (by omega)) he
+
+/-- If the external padded construction is within 1/(2C) in relative
+    log size and rounding adds at most D, an explicit finite threshold
+    gives the desired upper inequality at scale C. -/
+theorem crossing_upper_limit (G J L : Nat → R) (D : R)
+    (hd : 0 < D) (growth : Escapes G)
+    (pad : Ultimately (fun n => J n ≤ G n + D))
+    (build : ∀ C : R, 0 < C → Ultimately (fun n => 2*C*(L n-J n) ≤ J n)) :
+    ∀ C : R, 0 < C → Ultimately (fun n => C*(L n-G n) ≤ G n) := by
+  intro C hc
+  have hcd := OrderedRing.mul_pos hc hd
+  obtain ⟨i,hi⟩ := growth (D + 2*C*D) (by grind)
+  obtain ⟨j,hj⟩ := pad
+  obtain ⟨k,hk⟩ := build C hc
+  refine ⟨i+j+k, ?_⟩
+  intro n hn
+  have h1 := hi n (by omega)
+  have h2 := hj n (by omega)
+  have h3 := hk n (by omega)
+  have h4 := OrderedRing.mul_le_mul_of_nonneg_left h2 (Preorder.le_of_lt hc)
+  grind
+
+/-- Two-sided relative convergence of the log width, conditional on the
+    geometric inputs specified in the paper. -/
+theorem crossing_limit (A B G J L : Nat → R) (P D : R)
+    (hp : 0 < P) (hd : 0 < D) (growth : Escapes G)
+    (rows : Ultimately (fun n => 0 ≤ A n ∧ 0 ≤ B n ∧ G n ≤ J n ∧
+      A n+B n ≤ 2*J n ∧ 0 ≤ L n ∧ (L n < J n → Placement (A n) (B n) (J n) (L n) P)))
+    (pad : Ultimately (fun n => J n ≤ G n + D))
+    (build : ∀ C : R, 0 < C → Ultimately (fun n => 2*C*(L n-J n) ≤ J n)) :
+    ∀ C : R, 0 < C → Ultimately (fun n =>
+      C*(G n-L n) ≤ G n ∧ C*(L n-G n) ≤ G n) := by
+  intro C hc
+  obtain ⟨i,hi⟩ := crossing_lower_limit A B G J L P hp growth rows C hc
+  obtain ⟨j,hj⟩ := crossing_upper_limit G J L D hd growth pad build C hc
+  exact ⟨i+j, fun n hn => ⟨hi n (by omega), hj n (by omega)⟩⟩
+
+/- Weighted matching. A list of row indices also indexes the simultaneous
+   relabellings. For each row, its images enumerate every row once. -/
 end Ordered
+
+theorem total_scale {α : Type} (xs : List α) (c : R) (f : α → R) :
+    total xs (fun i => c * f i) = c * total xs f := by
+  induction xs with
+  | nil => simp only [total, Semiring.mul_zero]
+  | cons i xs ih =>
+    simp only [total, ih]
+    grind
+
+theorem total_map {α β : Type} (xs : List α) (f : α → β) (g : β → R) :
+    total (xs.map f) g = total xs (fun i => g (f i)) := by
+  induction xs with
+  | nil => rfl
+  | cons i xs ih => simp only [List.map_cons, total, ih]
+
+theorem total_perm {α : Type} {xs ys : List α} (f : α → R) (h : xs.Perm ys) :
+    total xs f = total ys f := by
+  induction h with
+  | nil => rfl
+  | cons i h ih => simp only [total, ih]
+  | swap i j xs =>
+    simp only [total]
+    grind
+  | trans h k i j => exact i.trans j
+
+section Transfer
+variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+theorem total_positive {α : Type} (xs : List α) (f : α → R)
+    (hf : ∀ i, 0 ≤ f i) : 0 ≤ total xs f := by
+  induction xs with
+  | nil => exact le_refl _
+  | cons i xs ih =>
+    have hi := hf i
+    rw [total]
+    grind
+
+theorem exists_below_mean {α : Type} (xs : List α) (f : α → R) (b : R)
+    (hne : xs ≠ []) (h : total xs f ≤ b * total xs (fun _ => (1:R))) :
+    ∃ i ∈ xs, f i ≤ b := by
+  induction xs with
+  | nil => contradiction
+  | cons i xs ih =>
+    simp only [total] at h
+    by_cases hi : f i ≤ b
+    · exact ⟨i, List.mem_cons_self, hi⟩
+    · have hn : xs ≠ [] := by
+        intro hnil
+        subst xs
+        simp only [total] at h
+        grind
+      obtain ⟨j, hj, low⟩ := ih hn (by grind)
+      exact ⟨j, List.mem_cons_of_mem i hj, low⟩
+
+/-- One simultaneous row relabelling preserves the squared budget after
+    applying arbitrary nonnegative squared weights. The physical maps on
+    four axes are described in the paper. -/
+theorem weighted_relabelling {α : Type} (xs : List α) (σ : α → α → α)
+    (w cost : α → R) (cap : R) (hne : xs ≠ [])
+    (cover : ∀ i, (xs.map (fun g => σ g i)).Perm xs)
+    (hw : ∀ i, 0 ≤ w i)
+    (hcap : total xs cost ≤ cap * total xs (fun _ => (1:R))) :
+    ∃ g ∈ xs, total xs (fun i => w i * cost (σ g i)) ≤ cap * total xs w := by
+  apply exists_below_mean xs (fun g => total xs (fun i => w i * cost (σ g i)))
+    (cap * total xs w) hne
+  rw [total_swap xs xs (fun g i => w i * cost (σ g i))]
+  have eq : (fun i => total xs (fun g => w i * cost (σ g i))) =
+      (fun i => total xs cost * w i) := by
+    funext i
+    rw [total_scale xs (w i) (fun g => cost (σ g i))]
+    rw [← total_map xs (fun g => σ g i) cost, total_perm cost (cover i)]
+    grind
+  rw [eq, total_scale xs (total xs cost) w]
+  have h := OrderedRing.mul_le_mul_of_nonneg_right hcap (total_positive xs w hw)
+  grind
+
+/-- For nonnegative f, convergence to zero along the indices in S. -/
+def SmallOn (S : Nat → Prop) (f : Nat → R) : Prop :=
+  ∀ ε : R, 0 < ε → Ultimately (fun n => S n → f n < ε)
+
+def AwayOn (S : Nat → Prop) (f : Nat → R) : Prop :=
+  ∃ c : R, 0 < c ∧ Ultimately (fun n => S n → c ≤ f n)
+
+/-- Theorem 2(iv), logical passage from the two analytic regimes.
+    t = k sqrt(n), a = Lambda, b = |D|, e = |price ratio - 1|.
+    The four hypotheses are stated along arbitrary sets of indices.
+    No convergence of t or of the active route is needed. -/
+theorem moving_strike_criterion (t a b e : Nat → R)
+    (regular : ∀ S, AwayOn S t → (SmallOn S e ↔ SmallOn S a))
+    (jump : ∀ S, SmallOn S t → (SmallOn S e ↔ SmallOn S b))
+    (separateA : ∀ S, SmallOn S a → AwayOn S t)
+    (separateB : ∀ S, SmallOn S b → SmallOn S t) :
+    SmallOn (fun _ => True) e ↔
+      ∀ ε : R, 0 < ε → Ultimately (fun n => a n < ε ∨ b n < ε) := by
+  have restrict : SmallOn (fun _ => True) e → ∀ S, SmallOn S e := by
+    intro he S c hc
+    obtain ⟨k,hk⟩ := he c hc
+    exact ⟨k, fun n hn _ => hk n hn trivial⟩
+  constructor
+  · intro he ε hε
+    let bad := fun n => ε ≤ a n ∧ ε ≤ b n
+    have low : SmallOn bad t := by
+      intro c hc
+      let high := fun n => bad n ∧ c ≤ t n
+      have away : AwayOn high t := ⟨c,hc,0,fun _ _ hh => hh.2⟩
+      have ha := (regular high away).mp (restrict he high)
+      obtain ⟨k,hk⟩ := ha ε hε
+      refine ⟨k, ?_⟩
+      intro n hn hb
+      by_cases h : c ≤ t n
+      · have := hk n hn ⟨hb,h⟩
+        have := hb.1
+        grind
+      · grind
+    obtain ⟨k,hk⟩ := (jump bad low).mp (restrict he bad) ε hε
+    refine ⟨k, ?_⟩
+    intro n hn
+    have h := hk n hn
+    unfold bad at h
+    grind
+  · intro he
+    let left := fun n => a n ≤ b n
+    let right := fun n => b n ≤ a n
+    have ha : SmallOn left a := by
+      intro ε hε
+      obtain ⟨k,hk⟩ := he ε hε
+      refine ⟨k, ?_⟩
+      intro n hn h
+      have := hk n hn
+      unfold left at h
+      grind
+    have hb : SmallOn right b := by
+      intro ε hε
+      obtain ⟨k,hk⟩ := he ε hε
+      refine ⟨k, ?_⟩
+      intro n hn h
+      have := hk n hn
+      unfold right at h
+      grind
+    have hL := (regular left (separateA left ha)).mpr ha
+    have hR := (jump right (separateB right hb)).mpr hb
+    intro ε hε
+    obtain ⟨i,hi⟩ := hL ε hε
+    obtain ⟨j,hj⟩ := hR ε hε
+    refine ⟨i+j, ?_⟩
+    intro n hn _
+    by_cases h : a n ≤ b n
+    · exact hi n (by omega) h
+    · exact hj n (by omega) (show b n ≤ a n by grind)
+
+/- Exact moment of the first-date normalised multipliers. -/
+def gross (t : R) (p : R × R → R) : Path R → R
+  | [] => 1
+  | x :: l => (1+t*p x)*gross t p l
+
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem mass_scale (q : R) (n : Nat) (a : R) (f : Path R → R) :
+    mass q n (fun l => a*f l) = a*mass q n f := by
+  have h := mass_linear q n a 0 f f
+  simp only [Semiring.zero_mul, Semiring.add_zero] at h
+  exact h
+
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem product_moment (q t : R) (p r : R × R → R) (c : R)
+    (oneStep : (1-q)*((1+t*p (1,1))*(1+t*r (1,1))+
+                         (1+t*p (-1,-1))*(1+t*r (-1,-1)))+
+                q*((1+t*p (1,-1))*(1+t*r (1,-1))+
+                         (1+t*p (-1,1))*(1+t*r (-1,1))) = c)
+    (n : Nat) :
+    mass q n (fun l => gross t p l * gross t r l) = c^n := by
+  induction n with
+  | zero => simp only [mass, gross, Semiring.pow_zero, Semiring.one_mul]
+  | succ n ih =>
+    rw [mass, Semiring.pow_succ, ← ih, CommSemiring.mul_comm _ c, ← mass_scale]
+    apply congrArg (mass q n)
+    funext l
+    simp only [gross]
+    rw [← oneStep]
+    grind
+
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem monitoring_moment (q t : R) (n : Nat) :
+    mass q n (fun l => (gross t Prod.fst l - gross t Prod.snd l)^2) =
+      2*2^n*((1+t^2)^n - (1+(1-2*q)*t^2)^n) := by
+  have f := product_moment q t Prod.fst Prod.fst (2*(1+t^2)) (by grind) n
+  have g := product_moment q t Prod.snd Prod.snd (2*(1+t^2)) (by grind) n
+  have h := product_moment q t Prod.fst Prod.snd (2*(1+(1-2*q)*t^2)) (by grind) n
+  have lin := mass_linear q n 1 1
+    (fun l => gross t Prod.fst l * gross t Prod.fst l)
+    (fun l => gross t Prod.snd l * gross t Prod.snd l)
+  have sum := mass_linear q n 1 (-2)
+    (fun l => 1*(gross t Prod.fst l * gross t Prod.fst l) +
+              1*(gross t Prod.snd l * gross t Prod.snd l))
+    (fun l => gross t Prod.fst l * gross t Prod.snd l)
+  rw [lin, f, g, h, mul_power, mul_power (2:R) (1+(1-2*q)*t^2)] at sum
+  have eq : (fun l => (gross t Prod.fst l - gross t Prod.snd l)^2) =
+      (fun l => 1*(1*(gross t Prod.fst l * gross t Prod.fst l) +
+                   1*(gross t Prod.snd l * gross t Prod.snd l)) +
+                   (-2)*(gross t Prod.fst l * gross t Prod.snd l)) := by
+    funext l
+    grind
+  rw [eq, sum]
+  grind
+
+attribute [local instance] Semiring.natCast
+
+theorem power_gap (x y : R) (n : Nat) (hy : 0 ≤ y) (hxy : y ≤ x) :
+    x^(n+1)-y^(n+1) ≤ ((n:R)+1)*(x-y)*x^n := by
+  have hx : 0 ≤ x := by grind
+  have gap : 0 ≤ x-y := by grind
+  induction n with
+  | zero =>
+    rw [Semiring.natCast_zero, Semiring.pow_succ, Semiring.pow_succ, Semiring.pow_zero,
+        Semiring.pow_zero]
+    grind
+  | succ n ih =>
+    have h := OrderedRing.mul_le_mul_of_nonneg_left ih hy
+    have hh := OrderedRing.mul_nonneg (OrderedRing.mul_nonneg
+      (show 0 ≤ (n:R)+1 from by
+        have := (geom_bounds (0:R) n (le_refl _) OrderedRing.zero_le_one).1
+        have := OrderedRing.zero_le_one (R := R)
+        grind) (OrderedRing.sq_nonneg (a := x-y))) (power_facts x n hx).1
+    rw [Semiring.pow_succ x (n+1), Semiring.pow_succ y (n+1), Semiring.natCast_succ]
+    rw [Semiring.pow_succ x n, Semiring.pow_succ y n] at h ⊢
+    grind
+
+/-- First-date moment inequality including all four branch weights.
+    The factor 2^(n+1) is the unnormalised mass. -/
+theorem monitoring_bound (q t : R) (n : Nat) (hq : 0 ≤ q) (hr : 2*q ≤ 1) :
+    mass q (n+1) (fun l => (gross t Prod.fst l - gross t Prod.snd l)^2) ≤
+      2^(n+1) * (4*((n:R)+1)*q*t^2*(1+t^2)^n) := by
+  have one := OrderedRing.zero_le_one (R := R)
+  have ht := OrderedRing.sq_nonneg (a := t)
+  have hp := OrderedRing.mul_nonneg (show 0 ≤ 1-2*q by grind) ht
+  have hd := OrderedRing.mul_nonneg hq ht
+  have h := power_gap (1+t^2) (1+(1-2*q)*t^2) n (by grind) (by grind)
+  have h2 := (power_facts (2:R) (n+1) (by grind)).1
+  have hm := OrderedRing.mul_le_mul_of_nonneg_left h h2
+  rw [monitoring_moment]
+  grind
+
+theorem mass_positive (q : R) (n : Nat) (hq : 0 ≤ q) (hu : q ≤ 1)
+    (f : Path R → R) (pos : ∀ l, 0 ≤ f l) : 0 ≤ mass q n f := by
+  induction n generalizing f with
+  | zero => exact pos []
+  | succ n ih =>
+    rw [mass]
+    apply ih
+    intro l
+    have h1 := pos ((1,1)::l)
+    have h2 := pos ((-1,-1)::l)
+    have h3 := pos ((1,-1)::l)
+    have h4 := pos ((-1,1)::l)
+    have j1 := OrderedRing.mul_nonneg (show 0 ≤ 1-q by grind)
+      (show 0 ≤ f ((1,1)::l)+f ((-1,-1)::l) by grind)
+    have j2 := OrderedRing.mul_nonneg hq (show 0 ≤ f ((1,-1)::l)+f ((-1,1)::l) by grind)
+    grind
+
+omit [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] in
+theorem mass_one (q : R) (n : Nat) : mass q n (fun _ => 1) = 2^n := by
+  induction n with
+  | zero => rw [mass, Semiring.pow_zero]
+  | succ n ih =>
+    rw [mass, Semiring.pow_succ]
+    have h := mass_scale q n 2 (fun _ => 1)
+    have e : (1-q)*(1+1)+q*(1+1) = 2*1 := by grind
+    rw [e, h, ih]
+    grind
+
+theorem finite_price_bound (q : R) (n : Nat) (hq : 0 ≤ q) (hu : q ≤ 1)
+    (f g : Path R → R) (dom : ∀ l, (f l)^2 ≤ g l) :
+    (mass q n f)^2 ≤ 2^n * mass q n g := by
+  let A := (2:R)^n
+  let B := mass q n f
+  have ho := OrderedRing.zero_lt_one (R := R)
+  have ha : 0 < A := by
+    have := (power_facts (2:R) n (by grind)).2.2 (by grind)
+    exact Preorder.lt_of_lt_of_le ho this
+  have h0 : ∀ l, 0 ≤ 1*(A^2 * g l + (-2*A*B)*f l) + B^2*1 := by
+    intro l
+    have h := OrderedRing.mul_le_mul_of_nonneg_left (dom l) (OrderedRing.sq_nonneg (a := A))
+    have h2 := OrderedRing.sq_nonneg (a := A*f l-B)
+    grind
+  have h := mass_positive q n hq hu _ h0
+  rw [mass_linear q n 1 (B^2) (fun l => A^2*g l+(-2*A*B)*f l) (fun _ => 1),
+      mass_linear, mass_one] at h
+  change B^2 ≤ A*mass q n g
+  by_cases hn : A*mass q n g < B^2
+  · have bad := OrderedRing.mul_lt_mul_of_pos_left hn ha
+    unfold A B at *
+    grind
+  · grind
+
+theorem monitoring_call (q t : R) (n : Nat) (hq : 0 ≤ q) (hr : 2*q ≤ 1)
+    (f : Path R → R)
+    (pay : ∀ l, f l = 0 ∨ f l = gross t Prod.fst l - gross t Prod.snd l) :
+    (mass q (n+1) f)^2 ≤ 2^(n+1) * (2^(n+1) * (4*((n:R)+1)*q*t^2*(1+t^2)^n)) := by
+  have ho := OrderedRing.zero_le_one (R := R)
+  have h := finite_price_bound q (n+1) hq (by grind) f
+    (fun l => (gross t Prod.fst l - gross t Prod.snd l)^2) (by
+      intro l
+      have hp := pay l
+      have hz := OrderedRing.sq_nonneg (a := gross t Prod.fst l - gross t Prod.snd l)
+      rcases hp with h0 | h0
+      · rw [h0, Semiring.pow_two, Semiring.zero_mul]
+        exact hz
+      · rw [h0]
+        exact le_refl _)
+  exact le_trans h (OrderedRing.mul_le_mul_of_nonneg_left (monitoring_bound q t n hq hr)
+    (power_facts (2:R) (n+1) (by grind)).1)
+end Transfer
 end Exchange
 
 #print axioms Exchange.total_zero
@@ -456,3 +1048,31 @@ end Exchange
 #print axioms Exchange.placement_bound
 #print axioms Exchange.bounded_width
 #print axioms Exchange.width_from_modes
+#print axioms Exchange.half_count
+#print axioms Exchange.geom_ge_one
+#print axioms Exchange.size_window
+#print axioms Exchange.mul_power
+#print axioms Exchange.power_facts
+#print axioms Exchange.finite_threshold
+#print axioms Exchange.spectral_threshold
+#print axioms Exchange.two_thresholds
+#print axioms Exchange.deficit_at_scale
+#print axioms Exchange.crossing_lower_limit
+#print axioms Exchange.crossing_upper_limit
+#print axioms Exchange.crossing_limit
+#print axioms Exchange.total_scale
+#print axioms Exchange.total_map
+#print axioms Exchange.total_perm
+#print axioms Exchange.total_positive
+#print axioms Exchange.exists_below_mean
+#print axioms Exchange.weighted_relabelling
+#print axioms Exchange.moving_strike_criterion
+#print axioms Exchange.mass_scale
+#print axioms Exchange.product_moment
+#print axioms Exchange.monitoring_moment
+#print axioms Exchange.power_gap
+#print axioms Exchange.monitoring_bound
+#print axioms Exchange.mass_positive
+#print axioms Exchange.mass_one
+#print axioms Exchange.finite_price_bound
+#print axioms Exchange.monitoring_call

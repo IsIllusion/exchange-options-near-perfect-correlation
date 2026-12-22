@@ -1,0 +1,38 @@
+name: Verify the paper
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  formal:
+    name: Lean 4.24.0 and manuscript tables
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check the full official archive and compare the local core fingerprint
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/leanprover/lean4/releases/download/v4.24.0/lean-4.24.0-windows.zip'
+          $archive = Join-Path $env:RUNNER_TEMP 'lean-windows.zip'
+          $root = Join-Path $env:RUNNER_TEMP 'lean-distribution'
+          curl.exe --fail --silent --show-error --location --retry 3 --max-time 420 --output $archive $url
+          if ($LASTEXITCODE -ne 0) { throw 'Release download failed' }
+          python formal/verify_bundle.py --archive $archive --extract-to $root
+          if ($LASTEXITCODE -ne 0) { throw 'Toolchain verification failed' }
+      - name: Check every theorem and compare the recorded dependencies
+        shell: pwsh
+        run: |
+          $lean = Join-Path $env:RUNNER_TEMP 'lean-distribution/lean-4.24.0-windows/bin/lean.exe'
+          python formal/check.py --lean $lean
+          if ($LASTEXITCODE -ne 0) { throw 'Lean verification failed' }
+          git diff --exit-code -- results/lean_check.json
+      - name: Verify the manuscript tables against the archived results
+        run: python code/check_tables.py

@@ -2,7 +2,7 @@
 
 *Relative pricing error, cubic convergence and crossed tensor ranks*
 
-[IsIllusion](https://github.com/IsIllusion) · Working paper · 22 December 2026 · Version 1.1.0-draft
+[IsIllusion](https://github.com/IsIllusion) · Working paper · 22 December 2026 · Version 1.1.0
 
 [**Read the paper (PDF)**](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf) · [LaTeX](paper.tex) · [中文研究摘要](研究发现.md) · [Lean proofs](formal/README.md) · [How to cite](#how-to-cite) · [Reproduce the experiments](#reproduction) · [MITNC-1.0](LICENSE)
 
@@ -20,13 +20,17 @@ The two-block count law preserves information that a European exchange option ne
 
 Section 10 connects the block spectrum to the price thresholds. It applies the [shared-label comparison](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf) and the [exact crossing construction](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf) to two specified cuts under a weighted error norm. It also gives an elementary finite lower bound for bounded cancellation. The excluded cut already has rank one. No general computational lower bound for European pricing follows.
 
-The [Lean file](formal/Exchange.lean) verifies selected finite arguments. [Appendix B and the proof guide](formal/README.md) list the external inputs and statements outside its scope. This local revision is based on the [published source snapshot](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/0b57b4f4ef8f00722ed94626e7069496f8290ebd) for version 1.0.0. The citation below identifies the revised manuscript.
+Theorem 5 gives a finite bound for growing cancellation budgets. A simultaneous shift of both copies of each label prevents diagonal reweighting from increasing the squared norm budget. This transfers [Pei's flat construction](https://peabrane.github.io/files/crossing-cancellation.html) to unequal blocks with a width of order $M_a M_b/K^2$ over the stated range. See [480 shift tests](results/weighted_shifts.csv) and Table 5.
+
+The [Lean file](formal/Exchange.lean) includes 57 named theorems and auxiliary lemmas. It proves the equivalence between the spectral and disagreement thresholds for every positive integer power. The moving-strike and rank-limit proofs use explicit analytic and geometric hypotheses. [Appendix B and the verification guide](formal/README.md) describe exactly what is covered. [GitHub Actions](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/actions/workflows/verify.yml) checks the pinned Windows toolchain, theorem dependencies and manuscript tables.
+
+The [version 1.0.0 snapshot](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/0b57b4f4ef8f00722ed94626e7069496f8290ebd) remains available.
 
 ## How to cite
 
 If you refer to the theorems, numerical methods or experimental results, please cite the paper. For replication, also record the Git commit you used.
 
-> IsIllusion (2026). *Exchange Options near Perfect Correlation: Relative pricing error, cubic convergence and crossed tensor ranks*. Working paper, version 1.1.0-draft, 22 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
+> IsIllusion (2026). *Exchange Options near Perfect Correlation: Relative pricing error, cubic convergence and crossed tensor ranks*. Working paper, version 1.1.0, 22 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
 
 [Download BibTeX](citation.bib) · [Citation File Format](CITATION.cff)
 
@@ -36,7 +40,7 @@ If you refer to the theorems, numerical methods or experimental results, please 
   title  = {Exchange Options near Perfect Correlation: Relative Pricing Error, Cubic Convergence and Crossed Tensor Ranks},
   year   = {2026},
   month  = dec,
-  note   = {Working paper, version 1.1.0-draft, 22 December 2026},
+  note   = {Working paper, version 1.1.0, 22 December 2026},
   url    = {https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
 }
 ```
@@ -67,6 +71,7 @@ python code/verify.py
 python code/audit.py
 python code/figures.py
 python code/atg.py
+python code/weighted.py
 python code/check_tables.py
 ```
 
@@ -117,7 +122,8 @@ Each source uses its own dates. No winsorisation, annual selection, missing-day 
 | atg_fx.csv | Block energy, first-cut rank and lower bound under a unit cancellation budget for every annual calibration and grid |
 | atg_monitor.csv | Original and swapped expectations for an exchange payoff fixed halfway through a 256-step tree |
 | atg_summary.csv | Table 4 with each statistic aggregated separately across years |
-| lean_check.json | Normalised proof-source digest and Lean dependencies for 29 named declarations |
+| weighted_shifts.csv | All 12 finite examples, including shifts, ranks and the before-projection average of the squared budget |
+| lean_check.json | Normalised proof-source digest and Lean dependencies for 57 named declarations |
 | checks.json | Numerical comparisons and data checks |
 | search_queries.csv, source_lookups.csv | Discovery queries and locator attempts. See literature.md for the scope of the search. |
 
