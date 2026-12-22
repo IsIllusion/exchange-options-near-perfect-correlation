@@ -85,3 +85,15 @@ Indeed \(T/(w\sqrt n)=O(1/T)\), the fourth contribution is \(qg^4T^4/(24nw^4)\),
 ## Suggested scope for a submission
 
 Lead with the two distinct routes to relative accuracy and the necessity proof for each regime. Credit [11] for the strict absolute-moment inequality and [14] for the finite-boundary mechanism. Describe the historical examples as paired model evaluations. Avoid claims that all multivariate lattices require cubic growth, that exact covariance forces the same error, or that a single asymptotic condition establishes a finite tolerance. An external referee with expertise in precise deviations would be particularly useful for assessing whether the price-level classification is already implicit in more general results.
+
+## Two-date extension, source check of 22 December 2026
+
+This is a targeted source check for Section 10. The original search logs cover the pricing project. They do not certify priority for the new two-date application.
+
+* [25] Diaconis and Griffiths, [An introduction to multivariate Krawtchouk polynomials and their applications](https://arxiv.org/abs/1309.0112), provide context for diagonal expansions of bivariate distributions with multinomial margins. The paper gives a direct sign-product proof in the binomial case.
+* [26] OpenAI, [Euclidean geometry in the asymptotic spectrum of tensors](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/curvature.tex#L17-L34). Theorem 4.1 at zero shift supplies exact decompositions on the two allowed cuts. The extension uses slightly larger alphabets and coordinate projections.
+* [27] OpenAI, [Arithmetic tensor geometry](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L2205-L2213). The existence statement in Theorem 5.8 and the real shared-label correlation comparison in Theorem 8.3 are inputs to (31). The local Lean file proves the scalar optimisation conditional on that comparison.
+* [28] Latent Seminar, [Using Euclidean tensor geometry for lower bounds](https://lowrank.github.io/latent-seminar/2026-Fall/on-using-Euclidean-tensor-geometry-for-lower-bounds), gives the rectangular exponent under fixed error and the moving internal vertices used in the proof. The exponent and geometric construction are prior work. Our block weights separate, so no folding of a diagonal Fourier band is needed.
+* [29] Eckart and Young, [The approximation of one matrix by another of lower rank](https://doi.org/10.1007/BF02288367), justifies the single-cut truncation in Table 4. It supplies no lower bound on a sum with two different cuts.
+
+The specific application combines the weighted pricing norm, the two-block count spectrum and the price-preserving swap. Proposition 3 uses elementary singular-value bounds and is included for its finite financial interpretation. We make no independent priority claim for that inequality or the exponent. The assumed results on spectral functionals have not been independently re-proved in this project.

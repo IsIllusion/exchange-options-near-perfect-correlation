@@ -1,4 +1,4 @@
-"""Check the three printed tables, selected prose figures and source completeness."""
+"""Check the four printed tables, selected prose figures and source completeness."""
 from pathlib import Path
 import csv
 import math
@@ -58,9 +58,22 @@ for r in rows('one_jump'):
 for r in rows('explicit_jump'):
     if float(r['target'])==1 and int(r['log10_n']) in (6,24,96):
         assert format(float(r['one_jump_ratio']),'.5f') in tex
+atg = rows("atg_summary")
+assert len(atg)==3 and len(rows("atg_fx"))==144
+for i, r in enumerate(atg):
+    nums = [format(float(r[k]), spec) for k, spec in [
+        ("S_half", ".3f"), ("first_cut_rank_10pct", ",.1f"),
+        ("k1_lower_10pct", ",.0f"), ("lift_relative_error", ".4f"),
+        ("swap_relative_error", ".4f"), ("monitor_ratio", ".2f"), ("monitor_gap_bp", ".2f")]]
+    assert tab("atg")[i][1:] == nums, (tab("atg")[i], nums)
+assert len(rows("atg_monitor")) == 48
+small = rows("atg_small")
+assert len(small)==55 and all(r["terminal_integer_match"]=="True" for r in small)
+assert max(float(r["max_basis_error"]) for r in small) < 2e-13
+assert max(float(r["max_price_gap"]) for r in small) < 5e-15
 bib=re.findall(r'\\bibitem\{(\w+)\}',tex)
 cited=set(v for block in re.findall(r'\\cite(?:\[[^\]]*\])?\{([^}]+)\}',tex) for v in block.split(','))
-assert set(bib)==cited and len(bib)==24
+assert set(bib)==cited and len(set(bib))==len(bib)==29
 for fn in re.findall(r'\\includegraphics\[[^\]]+\]\{([^}]+)\}',tex):
     assert (root/fn).stat().st_size>10000
-print('Three manuscript tables, selected prose, 24 references and experiment counts verified.')
+print('Four manuscript tables, selected prose, 29 references and experiment counts verified.')

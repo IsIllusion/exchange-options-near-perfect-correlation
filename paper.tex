@@ -9,7 +9,7 @@
 \usepackage[hidelinks,
 pdftitle={Exchange Options near Perfect Correlation},
 pdfauthor={IsIllusion},
-pdfsubject={Relative pricing error, a cubic convergence condition and its limits}]{hyperref}
+pdfsubject={Relative pricing error, cubic convergence and crossed tensor ranks}]{hyperref}
 \pagestyle{plain}
 \titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.7em}{}
@@ -47,9 +47,9 @@ pdfsubject={Relative pricing error, a cubic convergence condition and its limits
 \widowpenalty=8000 \clubpenalty=8000
 
 \title{Exchange Options near Perfect Correlation}
-\newcommand{\papersubtitle}{Relative pricing error, a cubic convergence condition and its limits}
+\newcommand{\papersubtitle}{Relative pricing error, cubic convergence and crossed tensor ranks}
 \author{\href{https://github.com/IsIllusion}{IsIllusion}}
-\date{21 December 2026}
+\date{22 December 2026}
 \makeatletter
 \renewcommand{\@maketitle}{%
   \begingroup
@@ -69,9 +69,9 @@ pdfsubject={Relative pricing error, a cubic convergence condition and its limits
 \maketitle
 \begin{abstract}
 \noindent
-An exchange option can become nearly worthless as correlation approaches one. In that case a small absolute pricing error gives little information about the accuracy of a tree. We study a martingale tree whose two signs disagree with probability \(q=(1-\rho)/2\) per step. Around the forward, a Gaussian plus a scaled difference of Poisson counts approximates the entire price curve. Relative convergence on every bounded interval of standardised strikes holds exactly when \(\eta/(1+nq)\to0\), where \(\eta\) is the variance share of disagreeing steps. For a fixed positive log strike and a squared volatility gap of order at most \(q\), relative convergence holds exactly when \(nq^3\to\infty\). We derive the boundary constant twice and prove divergence beyond the boundary. A second route to relative accuracy appears for moving strikes below one jump. We give its logarithmic scale and a single criterion covering both routes. A rotation preserving the log covariance changes the fourth cumulant and invalidates a universal cubic rule. Independent finite sums and annual exchange-rate calibrations illustrate the size and sign of the errors.
+Two assets can have nearly identical returns and an exchange option worth very little. We ask how accurately a four-branch tree prices the option relative to its Gaussian benchmark. Write \(q=(1-\rho)/2\) for the probability of opposite signs. A Gaussian plus a scaled difference of Poisson counts describes the local price curve. Uniform local relative accuracy is equivalent to \(\eta/(1+nq)\to0\), where \(\eta\) is the variance share of opposite signs. At a fixed positive log strike, when the squared volatility gap is \(O(q)\), the criterion becomes \(nq^3\to\infty\). A second route is possible at moving strikes below one jump. We then study a two-date count law. For equal blocks and fixed relative error in a weighted norm, arithmetic tensor geometry gives a common rank of \(\min(n,1/q)^{\sqrt2+o(1)}\) on two specified cuts. Yet a rank-one swap on one cut preserves every terminal price exactly. Historical exchange-rate calibrations illustrate both the price error and the loss of intermediate information.
 \par\medskip
-\noindent\textit{Keywords}\quad Exchange options, lattice convergence, precise deviations, Skellam distribution\par
+\noindent\textit{Keywords}\quad Exchange options, lattice convergence, precise deviations, tensor rank\par
 \noindent\textit{JEL classification}\quad C63, G13 \qquad \textit{MSC 2020}\quad 91G60, 60F10, 60F05
 \end{abstract}
 \section{Introduction}
@@ -81,6 +81,8 @@ We ask how many time steps are needed for the price \emph{ratio} to converge to 
 
 The exponent three has a familiar probabilistic origin. The effective number of rare moves is \(nq\), and the fourth cumulant becomes visible at a standardised strike of order \((nq)^{1/4}\). A fixed strike is of order \(q^{-1/2}\) in standard deviations. Equating the two scales gives the boundary. Proving necessity requires controlling regimes in which a fourth-order expansion itself fails.
 
+
+A second question concerns what a pricing algorithm must retain. Suppose one observes both assets halfway through the tree and again at maturity. Preserving the joint law for all such claims and preserving the two terminal asset values lead to different approximation problems. Section~\ref{sec:atg} links the spectrum of the block counts to both convergence tests. It also gives an exact counterexample to inferring a European pricing lower bound from the rank of that law.
 
 \section{Relation to earlier results}\label{sec:prior}
 \topic{Multivariate trees.}
@@ -100,6 +102,9 @@ Carr and Madan \cite{cm} use an independent exponential under the share measure 
 
 \topic{Options outside the central region.}
 Friz, Gerhold and Pinter \cite[Thms.~2.5, 6.2--6.3]{fgp} give moderate-deviation call asymptotics. Their refined density-based result and their leading logarithmic result address different levels of accuracy. Mijatovi\'c and Tankov \cite[Prop.~2 and Cor.~4]{mt} separate diffusion and jump terms at moving strikes for a fixed L\'evy model. Both the frequency and size of our jumps vary. The comparison price also assigns the jump variance to its Gaussian component.
+
+\topic{Count spectra and tensor geometry.}
+The sign-product basis is the fair-binomial case of the Krawtchouk expansion \cite{dg}. The crossing construction \cite{eg}, the shared-label bound \cite{atg} and its rectangular application \cite{latent} supply the geometric ingredients. Our use of them concerns a particular pricing norm on block counts. We give the reduction, an exact terminal alternative and a translation to the two price thresholds.
 
 Our search found no exact statement of the two criteria below for this tree. In particular, the boundary multiplier is an application of existing probability theory. The scope of the claim is the full price classification, including the two regimes beyond the expansion, the second route for shrinking strikes and explicit failures under changes of assumption. The accompanying search record distinguishes full-text comparisons from abstract-level screening.
 
@@ -598,12 +603,225 @@ The largest ECB fixed-strike ratio in Figure~\ref{fig:fx} occurs in 2015. At \(k
 
 The median ECB \(z\) at \(k=0.01\) is only \(1.54\). Moreover, increasing \(n\) within a calibration holds \(q\) fixed. These observations illustrate finite-grid sensitivity. They cannot identify an asymptotic exponent. That question requires a joint limit, as in Section~\ref{sec:tests}. Differences across fixing times, sampling variation in nearly singular covariance estimates and use of historical volatilities also limit an empirical interpretation.
 
+\section{Which tensor does a European price test?}\label{sec:atg}
+A tree with a large joint state space can still give the right price after a drastic change to its intermediate states. We make that distinction precise for the same four branches as in Section~\ref{sec:model}. The two dates here are a monitoring date and maturity. This section concerns a tensor of \emph{block counts} starting at the root. A transition table indexed by all initial and final nodes is a different tensor.
+
+\subsection{A pricing norm and two allowed cuts}
+Split the \(n=a+b\) steps into nonempty consecutive blocks. Denote the up counts of asset one by \(i,j\) and those of asset two by \(u,v\), respectively. Let \(P_m\) be the paired count law for \(m\) steps and \(\mu_m\) its fair binomial marginal. The raw law and an independent reference measure are
+\[
+ L_{ijuv}=P_a(i,u)P_b(j,v),\qquad
+ \omega_{ijuv}=\mu_a(i)\mu_b(j)\mu_a(u)\mu_b(v).
+\]
+Write \(T=L/\sqrt\omega\) entrywise. For any signed candidate \(\widehat L\), put \(Z=\widehat L/\sqrt\omega\). Cauchy--Schwarz, with equality for a multiple of \((L-\widehat L)/\omega\) when the error is nonzero, gives
+\begin{equation}\label{eq:dual}
+ \|T-Z\|_F=\sup_{\sum \omega f^2\le1}
+      \left|\sum (L-\widehat L)f\right|.
+\end{equation}
+Thus the relative Frobenius error normalises the worst absolute error over a class of two-date claims by \(\|T\|_F\). For a particular call \(f\), an error bound \(\delta\) on this scale gives only \(\delta\|T\|_F\|f\|_{L^2(\omega)}/C_n(k)\) on its relative price error when \(C_n(k)>0\). This can be large.
+
+For \(0<\delta<1\), let \(R_\delta\) be the smallest common width for which
+\begin{equation}\label{eq:cuts}
+ Z=U+V,\quad
+ \operatorname{rank}_{ij\mid uv} U\le R_\delta,\quad
+ \operatorname{rank}_{iv\mid uj} V\le R_\delta,\quad
+ \|Z-T\|_F\le\delta\|T\|_F .
+\end{equation}
+A rank on a cut is the matrix rank after grouping those row and column indices. We allow real factors with arbitrary cancellation. The first cut groups the assets separately. The second pairs each early count with the other asset's late count. The omitted cut \(iu\mid jv\) has rank one by independent increments. All scaling factors in \(\sqrt\omega\) act on individual axes and preserve both ranks. The choice of norm matters even though the scaling preserves ranks.
+
+\subsection{The finite spectrum}
+Set \(x=\rho^2\), \(S_m(x)=\sum_{r=0}^m x^r\) and \(\mathcal E=S_a(x)S_b(x)\). In the rest of this section \(0<\rho<1\) unless a boundary value is specified.
+
+\begin{lemma}[Two-block spectrum]\label{lem:spectrum}
+After separate orthogonal changes of basis, the only nonzero entries of \(T\) are
+\begin{equation}\label{eq:diag}
+ T_{rsrs}=\rho^{r+s}\quad(0\le r\le a,\ 0\le s\le b).
+\end{equation}
+In particular \(\|T\|_F^2=\mathcal E\) and the singular values on either allowed cut are the same multiset \(\{\rho^{r+s}\}_{r,s}\).
+\end{lemma}
+\begin{proof}
+For \(m\) fair signs let \(K_r\) be the sum of the products over all \(r\)-subsets, divided by \(\sqrt{\binom mr}\). Each is a function of the up count. Products for distinct subsets are orthogonal by the mean-zero sign at an unmatched site. These \(m+1\) functions therefore form an orthonormal basis for the count law. Across the two assets the same unmatched-site argument leaves only equal subsets, each contributing \(\rho^r\). Hence the matrix with columns \(\sqrt{\mu_m}\,K_r\) diagonalises \(P_m/\sqrt{\mu_m\otimes\mu_m}\) with diagonal \(1,\rho,\ldots,\rho^m\). Apply this construction on both blocks. The second cut also pairs each row with exactly one column.
+\end{proof}
+
+\subsection{An exact price-preserving change of law}
+\begin{theorem}[Terminal prices and two-date claims]\label{thm:swap}
+For \(n=2a\), there is a nonnegative law of rank one on \(iv\mid uj\) with the correct within-asset block laws and exactly the same value for \emph{every} payoff \(f(i+j,u+v)\). For \(n=2a+1\), rank two on this cut suffices and is necessary if this is the only cut used. For either parity the first-block count covariance under the construction is zero, compared with \(a\rho/4\) under \(L\). For equal blocks the relative error in \eqref{eq:dual} is
+\begin{equation}\label{eq:swap}
+ d_\times=\sqrt{2-2S_a(x^2)/S_a(x)^2}\ \longrightarrow\ \sqrt2
+ \qquad(a\to\infty,\ q\to0).
+\end{equation}
+\end{theorem}
+\begin{proof}
+For even \(n\) interchange the two blocks of asset two. This gives
+\(L^\times_{ijuv}=P_a(i,v)P_a(j,u)\). The terminal totals are unchanged on each path, and each asset still has two independent binomial blocks. In particular \(X_1,X_2\) in Section~\ref{sec:model} are unchanged. Now \(i,u\) are independent. Previously each paired Bernoulli increment contributed \(\rho/4\) to their covariance.
+
+For odd \(n\), do the same swap on \(2a\) signs and append the remaining independent paired sign to the second block. Conditional on the last up indicator of asset one, the shift of \(j\) is fixed and the random shift of \(v\) acts only on the other factor. Mixing the two conditional products gives rank at most two. For necessity, the generating polynomial of the terminal totals is
+\[
+ \phi(z,y)^n,\qquad \phi(z,y)=[p(1+zy)+q(z+y)]/2 .
+\]
+A single product on the second cut would factor it into polynomials of bidegrees at most \((a,b)\) and \((b,a)\). The bilinear \(\phi\) is irreducible over the reals. A nontrivial factorisation would separate the variables, but its coefficient matrix has determinant \(\rho/4\ne0\). By unique factorisation each factor is a scalar times a power of \(\phi\), with exponent at most \(a\). Their sum cannot be \(2a+1\).
+
+For even \(n\), the swap permutes equal-weight axes. In the basis of Lemma~\ref{lem:spectrum} the two supports intersect only at \(r=s\), giving the inner product \(\sum_{r=0}^a\rho^{4r}=S_a(x^2)\). Both squared norms are \(S_a(x)^2\). Since \(S_a(x^2)\le S_a(x)\) and \(S_a(x)\to\infty\), \eqref{eq:swap} follows.
+\end{proof}
+
+The construction is a static rule for terminal expectations. Reordering one asset can reveal information about the other asset's future increments. For instance, in the even case the covariance of \(i\) with \(v\) is now \(a\rho/4\). One cannot use this construction as a replacement martingale tree for dynamic trading or early exercise. Rank one also says nothing about the cost of evaluating its two factors.
+
+\topic{An exchange payoff fixed halfway through the tree.}
+To make the loss visible in a familiar contract, take \(n=2a\), \(v_1=v_2=V_*>0\) and let \(M_i\) denote the normalised multiplier of asset \(i\) up to step \(a\). Consider the claim \((M_1-M_2)^+\) fixed at that date and paid at maturity. Write \(t=\tanh(V_*/\sqrt n)\), so a one-step multiplier is \(1+t\xi_i\). For \(a=1\), the original and swapped expectations are \(qt\) and \(t/2\), respectively. For general \(a\), independence across steps under the original law gives
+\[
+ \E(M_1-M_2)^2=2[(1+t^2)^a-(1+\rho t^2)^a]
+ \le 4aqt^2(1+t^2)^{a-1}=O(q).
+\]
+Its call value therefore tends to zero. Under the swap the two early multipliers are independent. The central limit theorem gives independent normal limiting logs with mean \(-V_*^2/4\) and variance \(V_*^2/2\). Bounded second moments give uniform integrability, so the swapped expectation tends to \(2\Phi(V_*/2)-1>0\). A rank-one rule that is exact at every terminal strike can have an unbounded relative error on a single earlier fixing.
+
+\topic{The closest lift in the terminal subspace.}
+Under \(\omega\) condition on the two totals, then replace their law by \(P_n\). The resulting law is
+\[
+ L^\circ_{ijuv}
+ =\omega_{ijuv}\frac{P_n(i+j,u+v)}{\mu_n(i+j)\mu_n(u+v)} .
+\]
+Its density is the conditional expectation of \(L/\omega\) given the totals under \(\omega\), hence the orthogonal projection onto functions of those totals in \(L^2(\omega)\). It preserves all terminal prices and has first-cut rank \(n+1\) since the lifting matrices for the two totals have full column rank and \(P_n\) is invertible. The squared norm of the projected density is \(S_n(x)\) by the one-block calculation. Thus
+\begin{equation}\label{eq:lift}
+ d_\circ^2=1-\frac{S_n(x)}{\mathcal E},\qquad
+ \mathcal E-S_n(x)=x S_{a-1}(x)S_{b-1}(x).
+\end{equation}
+The last equality follows by expanding the geometric sums. Conditional means of the early counts are \(a/n\) times their totals under this lift, so their covariance is \(a^2\rho/(4n)\). Two reconstructions can therefore agree on all terminal prices and disagree on an explicit intermediate payoff.
+
+\subsection{The crossed-rank bound from arithmetic tensor geometry}
+Two independent blocks make the target trivial on the excluded cut. We now ask how large the two allowed ranks must be if a single approximation must work against \emph{all} the claims in \eqref{eq:dual}. Put
+\[
+ M_m=\min\{m+1,(1-x)^{-1}\},\qquad
+ \mathcal G=\sqrt{(\log_2 M_a)^2+(\log_2 M_b)^2}.
+\]
+The elementary bounds
+\begin{equation}\label{eq:geom}
+ \tfrac12 M_m\le\frac{m+1}{1+(m+1)(1-x)}
+ \le S_m(x)\le M_m
+\end{equation}
+follow by summing \(1-x^j\le(1-x)S_m(x)\) for \(0\le j\le m\) and using the finite and infinite geometric sums.
+
+\begin{theorem}[Crossed ranks for the monitored law]\label{thm:atg}
+For fixed \(0<\delta<1\), along any splits with \(n\to\infty\) and \(q\to0\),
+\begin{equation}\label{eq:width}
+ \log_2 R_\delta=\mathcal G+o(\mathcal G).
+\end{equation}
+In particular, for \(a=\lfloor n/2\rfloor\) the width is
+\(\min\{n,q^{-1}\}^{\sqrt2+o(1)}\). The result uses the shared-label correlation theorem of arithmetic tensor geometry (ATG) \cite{atg} and the exact crossing construction of \cite{eg}. It places no bound on cancellation between \(U\) and \(V\).
+\end{theorem}
+\begin{proof}
+\emph{The external geometric input.}
+For clarity we give the finite inequality used in the reduction. Let \(Y_{rsuv}=\1_{\{r=u,\ s=v\}}\) with alphabet sizes \(d_1,d_2\). Put \(A_i=\log_2 d_i\), \(B=A_1+A_2>0\) and \(J=(A_1^2+A_2^2)^{1/2}\). If a sum on the two cuts has common width \(R\ge1\) and absolute Frobenius cosine \(\gamma>0\) with \(Y\), then
+\begin{equation}\label{eq:external}
+ \log_2 R\ \ge\ J-
+ \sqrt{2\sqrt2\,B\,[1+\log_2(\gamma^{-2})]} .
+\end{equation}
+Here is the argument of \cite{latent} with its remainder retained. Place the four sites at \(e_1,e_2,-e_1,-e_2\). The two matching labels have total cost \(2B\), and the hull has half-perimeter \(2\sqrt2\). By \cite[Thms.~5.8 and 8.3]{atg}, the supremum of the ordinary spectral values of the sum is at least \(2B-2\sqrt2\log_2(\gamma^{-2})\).
+
+To bound the same supremum from above, factor the first matrix on its cut through an internal index of size at most \(R\). Place its two factors at \(\pm t z\), where \(z=(A_1,A_2)/J\) and \(t>0\). Four outer labels carry the two alphabet sizes, and the internal index connects the factors. Multiplicativity on independent labels, the segment cost and monotonicity under local maps bound its value by
+\[
+ 2\sum_{i=1}^2 A_i\|e_i-tz\|+2t\log_2 R
+ \le 2B-2t(J-\log_2 R)+Bt^2 .
+\]
+Here \(\sqrt{1+y}\le1+y/2\). Reflection across the first axis gives the second cut. Internal contractions are local at the added sites, whose remaining legs are trivial. At the four original sites the ordinary sum is a restriction of a direct sum, so it costs at most \(2\sqrt2\) above the larger value. Coincident auxiliary sites may be avoided by a limit in the displayed upper bound. Optimise at \(t=(J-\log_2 R)/B\) when positive. Otherwise \eqref{eq:external} holds directly.
+
+\emph{Passing from counts to matching labels.}
+For \(c\ge1\), keep the leading
+\(d_m(c)=\min\{m+1,\lceil c/(1-x)\rceil\}\)
+indices of block \(m\) on both copies of its axis. The lost fraction of its squared weight is zero or
+\[
+ \frac{x^{d_m(c)}-x^{m+1}}{1-x^{m+1}}
+ \le x^{d_m(c)}\le e^{-c}.
+\]
+Consequently the retained rectangle contains at least \(1-2e^{-c}\) of \(\mathcal E\). For the lower bound choose \(c=\log(4/(1-\delta))\) with natural logarithm, and let subscript \(0\) denote this restriction in the basis \eqref{eq:diag}. Any feasible \(Z\) satisfies
+\[
+ \langle Z_0,T_0\rangle
+ \ge\|T_0\|_F^2-\delta\sqrt{\mathcal E}\,\|T_0\|_F
+ \ge (1-\delta)\mathcal E/2 .
+\]
+Multiply just the first and second axes of \(Z_0\) by the diagonal weights \(\rho^r,\rho^s\), respectively. The resulting array has inner product \(\langle Z_0,T_0\rangle\) with \(Y\), norm at most \((1+\delta)\sqrt{\mathcal E}\) and neither rank has increased. Since \(M_m\le d_m(c)\le(c+1)M_m\), its cosine satisfies
+\begin{equation}\label{eq:cos}
+ \gamma\ge\frac{1-\delta}{2(1+\delta)}
+ \sqrt{\frac{\mathcal E}{d_a(c)d_b(c)}}
+ \ge\frac{1-\delta}{4(1+\delta)(c+1)}.
+\end{equation}
+The weights are multiplied into the approximation. No division by a small eigenvalue is needed. Equation~\eqref{eq:external} gives
+\(\log_2 R_\delta\ge\mathcal G-O_\delta(\sqrt{\mathcal G})\).
+
+\emph{Matching upper bound.}
+Choose \(c=\max\{1,\log(2/\delta^2)\}\), so zeroing the discarded entries costs at most \(\delta\) in relative norm. On this rectangle, exact matching labels followed by the two diagonal maps reproduce \(T_0\). To justify the dimension rounding, pass to any subsequence on which \((\log_2 d_a,\log_2 d_b)/\mathcal G\to(t,u)\). The limit has nonnegative coordinates and unit length, since \(\mathcal G\to\infty\). When both are positive, the unshifted construction in \cite[Thm.~4.1]{eg} at index \(\lceil(1+\epsilon)\mathcal G\rceil\) supplies two larger alphabets with common log rank at most \((1+\epsilon)\mathcal G+o(\mathcal G)\). Project away surplus coordinates and then let \(\epsilon\downarrow0\). If one coordinate vanishes, the single-cut rank \(d_a d_b\) already gives this upper exponent. Compactness proves the claim for every sequence. Finally \(1-x=4q(1-q)\) gives the stated equal-split scale.
+\end{proof}
+
+\topic{Scope of the bound.}
+The external results concern Euclidean spectral geometry and shared labels. Only the real correlation consequence of ATG enters here. The spectrum, the choice of block tensor and the reduction \eqref{eq:cos} explain its relevance for this model. The exponent for matching labels is known. Neither the finite remainder nor an exponent statement yields a calibrated numerical lower bound without evaluating its constants. In particular the theorem imposes no constraint on a method using the excluded cut.
+
+\subsection{How much cancellation does the low exponent require?}\label{sec:budget}
+For a feasible pair \(U,V\), the sum \(Z\) is nonzero. Measure cancellation in the same weighted coordinates as the error by
+\[
+ \kappa(U,V)^2=\frac{\|U\|_F^2+\|V\|_F^2}{\|U+V\|_F^2}.
+\]
+If both components are entrywise nonnegative then \(\kappa\le1\). For \(K\ge1\) denote by \(R_{\delta,K}\) the width in \eqref{eq:cuts} with the additional constraint \(\kappa\le K\). Here \(K\) is a norm budget independent of the exchange ratio in Section~\ref{sec:model}.
+
+\begin{prop}[Finite width under bounded cancellation]\label{prop:budget}
+For all positive block lengths and every \(0<\delta<1\),
+\begin{equation}\label{eq:budget}
+ \frac{(1-\delta^2)\mathcal E}{2K^2}
+ \ \le\ R_{\delta,K}\ \le\ d_a(c)d_b(c)
+ \ \le\ 4(c+1)^2\mathcal E,\qquad
+ c=\max\{1,\log(2/\delta^2)\}.
+\end{equation}
+Thus fixed \(K,\delta\) give width of order \(M_a M_b\). For equal blocks with \(M=M_a\to\infty\), achieving \(R=M^{\sqrt2+o(1)}\) requires \(\liminf\log\kappa/\log M\ge 1-1/\sqrt2\).
+\end{prop}
+\begin{proof}
+Write \(s=\|Z\|_F^2\), \(u=\langle U,T\rangle\) and \(v=\langle V,T\rangle\). On the cut of \(U\), the operator norm of \(T\) is one by Lemma~\ref{lem:spectrum}. Expanding \(U\) in singular vectors bounds \(|u|\) by the sum of at most \(R\) singular values, hence \(u^2\le R\|U\|_F^2\). The other cut gives \(v^2\le R\|V\|_F^2\). Therefore
+\[
+ s(1-\delta^2)\mathcal E
+ \le s[2(u+v)-s]=(u+v)^2-(u+v-s)^2
+ \le 2(u^2+v^2)\le 2RK^2 s .
+\]
+Divide by \(s>0\). For the upper bound use the same rectangle as in Theorem~\ref{thm:atg} on the first cut only, with \(V=0\), so \(\kappa=1\). Inequality~\eqref{eq:geom} bounds the number of retained entries. The exponent for \(\kappa\) follows by taking logarithms in the lower bound.
+\end{proof}
+
+This estimate uses elementary matrix inequalities. Its upper bound allows signed entries. Only the lower bound automatically carries over to a requirement of nonnegative components. The estimate concerns the norms of the two complete summands, independent of how each is split into matrix factors.
+
+\subsection{What the spectrum says about time discretisation}
+\begin{cor}[Two accuracy tests from one spectrum]\label{cor:spectral}
+Let \(a=\lfloor n/2\rfloor\), \(s_n=S_a(\rho^2)\) and \(h^2=O(q)\). For the original tree the local criterion of Theorem~\ref{thm:local} is equivalent to \(s_n/n\to0\). For any fixed \(k>0\), relative accuracy is equivalent to \(s_n^3/n\to0\). More precisely, under the parameter limits in \eqref{eq:balance}, if \(s_n^3/n\to\xi\in[0,\infty]\), then
+\begin{equation}\label{eq:specprice}
+ \log\rat(k)\ \longrightarrow\ \frac{8G^4k^4}{3A^4}\,\xi .
+\end{equation}
+\end{cor}
+\begin{proof}
+The share \(\eta\) is bounded away from zero. By \eqref{eq:geom}, \(s_n\asymp\min(n,1/q)\), whence the two vanishing tests are equivalent to \(nq\to\infty\) and \(nq^3\to\infty\), respectively. Apply Theorem~\ref{thm:local} and Corollary~\ref{cor:compact}. For finite \(\xi\), \(s_n/n\to0\), so \(nq\to\infty\) and \(4qs_n=(1-x^{a+1})/(1-q)\to1\). Thus \(k^4/(nq^3)\to64k^4\xi\). For infinite \(\xi\), \(s_n\le1/(4q(1-q))\) forces \(1/(nq^3)\to\infty\). Theorem~\ref{thm:wing} gives \eqref{eq:specprice} in both cases.
+\end{proof}
+
+For \(q=n^{-\alpha}\), \(\alpha>0\), the crossed-width exponent in base \(n\) is \(\sqrt2\min(\alpha,1)\). Local convergence holds for \(\alpha<1\), and fixed positive strike convergence for \(\alpha<1/3\). The exponent alone loses information at the boundary. For example \(q=n^{-1/3}(\log n)^d\) gives the same width exponent for every fixed \(d\). At equal constant volatilities the fixed-strike ratio tends to one, a constant greater than one, or infinity according as \(d>0,d=0,d<0\). The spectral scale records the logarithmic factor. This link between the two problems uses the common disagreement probability. The pricing theorems do not depend on ATG.
+
+\subsection{Numerical checks on the distinction}\label{sec:atgchecks}
+For each \(n=2,\ldots,12\) and \(q\in\{0,1/256,1/16,1/4,1/2\}\) we form both block laws by polynomial multiplication. With a common integer denominator all 55 swapped laws agree with the original at every terminal pair. This check includes the limiting cases of identical and independent signs. Over two volatility pairs and four strikes per case, the largest spread among 440 triples of original, swapped and projected prices is below \(5\times10^{-17}\). We also compute the basis matrices directly from sign products, compare the singular values and check the three intermediate covariances. The largest absolute entry error in the one-block diagonalisation is below \(4\times10^{-16}\).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Two-date information in the annual calibrations at \(n=256\). Each entry is the median of 16 annual values. The first rank uses one cut. The lower bound \(L_1\) permits both cuts with \(\kappa\le1\). The last two columns compare swapped and original half-date expectations.}\label{tab:atg}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Pair and source & \(S_{128}\) & \(r_{0.10}^{(1)}\) & \(L_1\) & \(d_\circ\) & \(d_\times\) & Ratio & Gap (bp)\\
+\midrule
+USD/HKD, ECB & 90.186 & 16,296.5 & 4,040 & 0.9919 & 1.4084 & 30.45 & 295.10\\
+USD/HKD, H.10 & 91.881 & 16,314.5 & 4,180 & 0.9919 & 1.4085 & 29.64 & 293.55\\
+USD/GBP, ECB & 1.132 & 6.0 & 1 & 0.3403 & 0.6441 & 1.20 & 38.73\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We use the same 144 sample-year-grid combinations as in Section~\ref{sec:data}. For the first cut alone, the best rank-\(r\) approximation retains the \(r\) largest singular values \cite{ey}. We count the squared values \(x^{r+s}\) needed to reach \(99\%\) of \(\mathcal E\), including multiplicities. This gives \(r_{0.10}^{(1)}\) in Table~\ref{tab:atg}. The second statistic \(L_1=\lceil0.99\,\mathcal E/2\rceil\) bounds the common width from below when cancellation is restricted as in Proposition~\ref{prop:budget}. We calculate each bound before taking its median. A half-integer is a median of two integer ranks. For the two USD/HKD samples this median is close to the full \(129^2=16{,}641\). Nevertheless the swapped rank-one rule has exactly zero terminal error at every strike. The large \(d_\times\) measures a different loss. These values do not estimate the optimal two-cut rank \(R_\delta\) or prove its asymptotics.
+
+For the last two columns we use each year's original, generally unequal, \(v_i\). We sum \((M_1-M_2)^+\) with the paired count probabilities for the first 128 steps and then with independent marginals. The ratio divides the swapped expectation by the original one. The gap is their difference times \(10{,}000\) for a unit normalised position. Across the 16 ECB USD/HKD years the median ratio is \(30.45\), compared with \(1.20\) for USD/GBP. These are 48 additional model comparisons, with both assets normalised to unit forwards. A large error here can coexist with exact prices for claims fixed at maturity.
+
 \section{Conclusion}
 The local test asks whether a material share of the variance is carried by only finitely many disagreements. The fixed positive strike demands more. Under \(h^2=O(q)\), relative accuracy in the coupled-sign tree is equivalent to \(nq^3\to\infty\). The exponent reflects a fourth-cumulant correction on a shrinking Gaussian price scale. A separate large-deviation argument establishes necessity when that expansion no longer applies.
 
 For moving strikes there is another route. A single rare move can match the Gaussian premium when \(D\to0\), even with \(\Lambda\to\infty\). Outside the balanced case the cubic condition may cease to be necessary. Matching the same covariance with rotated factors can even reverse the boundary correction. For an implementation, the relevant checks are the actual branch law, the strike in units of \(w\), the expected count \(nq\), and the absolute price alongside the ratio. None of the asymptotic conditions specifies a universal finite step count for a desired tolerance.
 
-These conclusions concern discretisation of a two-asset European payoff. They do not establish lower bounds for a general pricing algorithm, tensor rank or computational complexity. Estimating finite-sample error envelopes uniform across the cancellation region in \eqref{eq:general} remains an open direction for this analysis.
+For the monitored count law, the number of appreciable modes in one half of the tree tracks both pricing thresholds. Preserving all two-date claims in the specified norm requires growing ranks on the two allowed cuts. Swapping the blocks of one asset preserves every European price at rank one for even horizons. This distinction matters when choosing what to compress. A useful next question is which smaller families of monitored payoffs still force a growing rank under a conditional martingale constraint. Uniform finite-sample error bounds near the cancellation in \eqref{eq:general} also remain open.
 
 
 \appendix
@@ -638,9 +856,45 @@ A separate 95-digit calculation sums the four tilted one-step probabilities dire
 
 The repository includes a literature review and proof audit. The checks are internal replications. This working paper has not undergone external peer review.
 
+\subsection{Reconstructing the two-date diagnostics}
+The script \texttt{code/atg.py} starts with a unit mass at \((0,0)\). At each step it adds four shifted copies of the previous count matrix with weights \(p/2,q/2,q/2,p/2\). For the small grids \(q=c/d\), each step uses the integer weights \(d-c,c,c,d-c\), retaining a common denominator \((2d)^m\) after \(m\) steps. This permits entrywise comparison of terminal probabilities after either split without taking a floating-point difference. The odd case appends a separate two-by-two law. The test also checks both within-asset marginals, the covariance of the early counts and the projected error.
+
+For each annual estimate we retain its full-precision correlation. The same sample, year and step count occur under multiple strikes in the data, so we take one row for each distinct triple. At \(n=256\), let \(a=128\) and put
+\[
+ m_i(j)=\exp\{a_i(2j-a)-a\ell(a_i)\}.
+\]
+We compute the last two columns of Table~\ref{tab:atg} from
+\[
+ \sum_{i,u=0}^a \bigl(m_1(i)-m_2(u)\bigr)^+ P_a(i,u),\qquad
+ \sum_{i,u=0}^a \bigl(m_1(i)-m_2(u)\bigr)^+\mu_a(i)\mu_a(u).
+\]
+The historical input changes only the two volatilities and the paired-sign probabilities. Separate marginal and unit-mean checks precede each evaluation. The case \(a=1\) admits the exact two-price check in Section~\ref{sec:atg}. For the first-cut rank, multiplicity at exponent \(j\) of \(x^j\) is \(1+\min(j,2a-j)\). Counting these values avoids an ill-conditioned numerical rank test on a \(16{,}641\)-square matrix.
+
+\clearpage
+\section{What Lean checks}\label{sec:lean}
+The accompanying file \texttt{formal/Exchange.lean} uses Lean 4.24.0 with its core library \texttt{Init}. The 29 named declarations include supporting lemmas. They are statements over commutative rings or linearly ordered commutative rings, with finite sums represented by lists. The verification script checks the dependencies of every declaration. No proof placeholders or user axioms occur. We describe the boundary of each calculation so that the overall theorems can be assessed separately.
+
+\topic{From signs to counts.}
+Write \(e_r\) for the unnormalised sum of the products of \(r\) signs. Adding a sign \(z\) sends \(e_r\) to \(e_r+ze_{r-1}\), with \(e_{-1}=0\). The recursive expectation assigns weight \(1-q\) to each equal-sign branch and \(q\) to each unequal branch. The total mass is \(2^m\). If \(B_m(r,s)\) denotes the weighted sum of \(e_r e_s\) across the two assets, \texttt{moment\_step} and \texttt{sign\_spectrum} give
+\[
+ B_{m+1}(r,s)=2B_m(r,s)+2\rho B_m(r-1,s-1),\qquad
+ B_m(r,s)=2^m\1_{\{r=s\}}\binom mr\rho^r .
+\]
+Negative indices in the recurrence give zero. Division by \(2^m\) and the two normalising square roots gives the basis calculation in Lemma~\ref{lem:spectrum} for \(r,s\le m\). The passage from these moments to an orthogonal matrix on count states is made in the paper. The theorem \texttt{swap\_price} permutes two finite sums for arbitrary count tables and arbitrary terminal payoff. The odd-horizon irreducibility argument remains a paper proof.
+
+\topic{From a truncated tensor to a bound.}
+The theorem \texttt{rectangle\_overlap} takes the retained energy and squared error inequalities as hypotheses and proves the inner product bound before \eqref{eq:cos}. It uses the nonnegative squared norm of \(Z_0-T_0+\delta T_0\). The theorem \texttt{placement\_bound} derives the squared gap in \eqref{eq:external} from the external spectral comparison, the two squared distance identities, alignment and the chosen step. It does not construct spectral functionals. The theorem \texttt{width\_from\_modes} proves the lower inequality in \eqref{eq:budget} given finite lists of unit singular vectors, the matching weights, the mode counts, the energy budget and the expanded loss bound. Existence and interpretation of the singular decompositions are supplied by ordinary linear algebra.
+
+\topic{From finite algebra to limits.}
+The file also verifies the variance identity, the even fourth-moment expression under \(h^2=q\beta_n\), the geometric identities and bounds, and
+\[
+ 64q^3(1-q)^3s_n^3=[1-(1-2q)^{2(a+1)}]^3 .
+\]
+These identities support the calculations of Sections~\ref{sec:wing} and \ref{sec:atg}. The change of measure, the saddlepoint estimates, both price convergence theorems, the ATG and exact crossing inputs, and the limiting rank theorem have no end-to-end Lean proof here. The numerical checks use separate programs.
+
 \begingroup\small
 \topic{Suggested citation.}
-IsIllusion (2026). \emph{Exchange Options near Perfect Correlation: Relative pricing error, a cubic convergence condition and its limits}. Working paper, version 1.0.0, 21 December.
+IsIllusion (2026). \emph{Exchange Options near Perfect Correlation: Relative pricing error, cubic convergence and crossed tensor ranks}. Working paper, version 1.1.0-draft, 22 December.
 \par\noindent\url{https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
 \par\noindent
 \textcopyright\ 2026 IsIllusion. \href{https://github.com/IsIllusion/exchange-options-near-perfect-correlation/blob/main/LICENSE}{MIT + NO CLAUDE License (MITNC-1.0)}. The source data retain their providers' terms.
@@ -649,10 +903,10 @@ IsIllusion (2026). \emph{Exchange Options near Perfect Correlation: Relative pri
 
 \clearpage
 \begin{thebibliography}{99}
-\small
+\fontsize{9.6}{11.25}\selectfont
 \setlength{\parskip}{0pt}
 \setlength{\parsep}{0pt}
-\setlength{\itemsep}{3.6pt}
+\setlength{\itemsep}{2.05pt}
 \bibitem{mar} W. Margrabe (1978).
 The value of an option to exchange one asset for another.
 \emph{Journal of Finance} 33, 177--186.
@@ -755,5 +1009,24 @@ On the absolute constants in the Berry--Esseen type inequalities for identically
 \href{https://www.federalreserve.gov/releases/h10/hist/}{H.10 foreign exchange rates}.
 Historical tables for the \href{https://www.federalreserve.gov/releases/h10/hist/dat00_eu.htm}{euro}
 and the \href{https://www.federalreserve.gov/releases/h10/hist/dat00_hk.htm}{Hong Kong dollar}. Snapshot dated 21 December 2026.
+\bibitem{dg} P. Diaconis and R. Griffiths (2013).
+An introduction to multivariate Krawtchouk polynomials and their applications.
+\arx{1309.0112}.
+
+\bibitem{eg} OpenAI (2026).
+\href{https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{Euclidean geometry in the asymptotic spectrum of tensors}.
+OpenAI Math Release, 24 November, Theorem 4.1 and Corollary 6.2.
+
+\bibitem{atg} OpenAI (2026).
+\href{https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Arithmetic tensor geometry}.
+OpenAI Math Release, 11 December, Theorems 5.8 and 8.3.
+
+\bibitem{latent} Latent Seminar (2026).
+\href{https://lowrank.github.io/latent-seminar/2026-Fall/on-using-Euclidean-tensor-geometry-for-lower-bounds}{Using Euclidean tensor geometry for lower bounds}.
+Seminar notes, 13 December, discussion of rectangular Fourier projectors.
+
+\bibitem{ey} C. Eckart and G. Young (1936).
+The approximation of one matrix by another of lower rank.
+\emph{Psychometrika} 1, 211--218. \doi{10.1007/BF02288367}.
 \end{thebibliography}
 \end{document}

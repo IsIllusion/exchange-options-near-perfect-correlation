@@ -1,10 +1,10 @@
 # Exchange Options near Perfect Correlation
 
-*Relative pricing error, a cubic convergence condition and its limits*
+*Relative pricing error, cubic convergence and crossed tensor ranks*
 
-[IsIllusion](https://github.com/IsIllusion) · Working paper · 21 December 2026 · Version 1.0.0
+[IsIllusion](https://github.com/IsIllusion) · Working paper · 22 December 2026 · Version 1.1.0-draft
 
-[**Read the paper (PDF)**](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf) · [LaTeX](paper.tex) · [中文研究摘要](研究发现.md) · [How to cite](#how-to-cite) · [Reproduce the experiments](#reproduction) · [MITNC-1.0](LICENSE)
+[**Read the paper (PDF)**](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf) · [LaTeX](paper.tex) · [中文研究摘要](研究发现.md) · [Lean proofs](formal/README.md) · [How to cite](#how-to-cite) · [Reproduce the experiments](#reproduction) · [MITNC-1.0](LICENSE)
 
 When two assets move almost in lockstep, an exchange option can become very cheap. How many time steps does a tree need to price it accurately **relative to its value**?
 
@@ -14,21 +14,29 @@ The paper studies a four-branch martingale tree in which the two signs disagree 
 
 The plots show log ratios of model prices. The original tree and the rotated tree can have different limits along the same correlation path. The paper gives assumptions and proofs in Sections 4–7. This is a working paper without external peer review.
 
+## What changes when the monitoring date matters?
+
+The two-block count law preserves information that a European exchange option never observes. For equal blocks, swapping the blocks of one asset gives a rank-one law on the second cut that preserves every terminal price. Yet for an exchange payoff fixed halfway through the tree, the median swapped-to-original expectation ratio for the 16 ECB USD/HKD years is 30.45 at 256 steps. These are model comparisons using historical covariance.
+
+Section 10 connects the block spectrum to the price thresholds. It applies the [shared-label comparison](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf) and the [exact crossing construction](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf) to two specified cuts under a weighted error norm. It also gives an elementary finite lower bound for bounded cancellation. The excluded cut already has rank one. No general computational lower bound for European pricing follows.
+
+The [Lean file](formal/Exchange.lean) verifies selected finite arguments. [Appendix B and the proof guide](formal/README.md) list the external inputs and statements outside its scope. This local revision is based on the [published source snapshot](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/0b57b4f4ef8f00722ed94626e7069496f8290ebd) for version 1.0.0. The citation below identifies the revised manuscript.
+
 ## How to cite
 
 If you refer to the theorems, numerical methods or experimental results, please cite the paper. For replication, also record the Git commit you used.
 
-> IsIllusion (2026). *Exchange Options near Perfect Correlation: Relative pricing error, a cubic convergence condition and its limits*. Working paper, version 1.0.0, 21 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
+> IsIllusion (2026). *Exchange Options near Perfect Correlation: Relative pricing error, cubic convergence and crossed tensor ranks*. Working paper, version 1.1.0-draft, 22 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
 
 [Download BibTeX](citation.bib) · [Citation File Format](CITATION.cff)
 
 ```bibtex
 @unpublished{IsIllusion2026ExchangeOptions,
   author = {{IsIllusion}},
-  title  = {Exchange Options near Perfect Correlation: Relative Pricing Error, a Cubic Convergence Condition and Its Limits},
+  title  = {Exchange Options near Perfect Correlation: Relative Pricing Error, Cubic Convergence and Crossed Tensor Ranks},
   year   = {2026},
   month  = dec,
-  note   = {Working paper, version 1.0.0, 21 December 2026},
+  note   = {Working paper, version 1.1.0-draft, 22 December 2026},
   url    = {https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
 }
 ```
@@ -43,6 +51,8 @@ If you refer to the theorems, numerical methods or experimental results, please 
 | Five distant-strike regimes and a change of basis | [Tail paths](results/tails.csv) · [Unequal volatilities](results/unequal.csv) |
 | Single-jump counterexamples | [Comparator-based strikes](results/one_jump.csv) · [Explicit construction](results/explicit_jump.csv) |
 | Historical FX calibrations, 2010–2025 | [576 price comparisons](results/fx_prices.csv) · [Annual summaries](results/fx_summary.csv) |
+| Two-date law and terminal pricing | [55 small cases](results/atg_small.csv) · [144 annual grid checks](results/atg_fx.csv) · [48 interim claims](results/atg_monitor.csv) · [Table 4](results/atg_summary.csv) |
+| Machine-checked finite results | [Source](formal/Exchange.lean) · [Verification guide](formal/README.md) · [Axiom reports](results/lean_check.json) |
 | Independent numerical checks | [33 saddlepoint tests](results/saddle_audit.csv) · [Price and input checks](results/checks.json) |
 
 The [proof audit](audit.md) links each claim to its assumptions and counterexamples. The [literature review](literature.md) discusses prior work and limitations of the novelty assessment.
@@ -56,10 +66,15 @@ python -m pip install -r requirements.txt
 python code/verify.py
 python code/audit.py
 python code/figures.py
+python code/atg.py
 python code/check_tables.py
 ```
 
 Use Python without the optimisation flag so assertions remain active. After installation, the analysis runs offline. They write into the local results and figures directories. No random seeds or market subscriptions are required. The search logs are retained research records, independent of the numerical scripts.
+
+### Verify the Lean proofs
+
+Use the release pinned in [lean-toolchain](lean-toolchain). No mathlib download is required. With Lean 4.24.0 available locally, run `python formal/check.py`. To specify another executable location, use `python formal/check.py --lean PATH`. The script checks the version, treats Lean warnings as errors, audits each theorem's reported dependencies and writes the report. The Python pricing experiments are independent of this step.
 
 ### Compile the paper
 
@@ -98,6 +113,11 @@ Each source uses its own dates. No winsorisation, annual selection, missing-day 
 | fx_prices.csv | 576 annual comparisons. The tags 50_log_bp and 100_log_bp denote log strikes 0.005 and 0.01. Values in bp are normalised price differences times 10,000. |
 | fx_summary.csv | Separate annual medians, ranges and counts above one. Each ratio is computed before taking the median. |
 | saddle_audit.csv | 33 independent transform checks. The berry_scale column omits the universal constant of the Berry–Esseen bound. |
+| atg_small.csv | Exact terminal count comparison, both boundary correlations, pricing spans and intermediate covariances |
+| atg_fx.csv | Block energy, first-cut rank and lower bound under a unit cancellation budget for every annual calibration and grid |
+| atg_monitor.csv | Original and swapped expectations for an exchange payoff fixed halfway through a 256-step tree |
+| atg_summary.csv | Table 4 with each statistic aggregated separately across years |
+| lean_check.json | Normalised proof-source digest and Lean dependencies for 29 named declarations |
 | checks.json | Numerical comparisons and data checks |
 | search_queries.csv, source_lookups.csv | Discovery queries and locator attempts. See literature.md for the scope of the search. |
 

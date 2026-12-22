@@ -1,0 +1,148 @@
+{
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "flags": [
+    "--trust=0",
+    "-DwarningAsError=true"
+  ],
+  "file": "formal/Exchange.lean",
+  "source_sha256_lf": "e1e51424413a664933a941c1009005b23811e6138ffb9cd136848b19a1a7071d",
+  "named_theorems": 29,
+  "axiom_dependencies": {
+    "total_zero": [
+      "propext"
+    ],
+    "total_add": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "total_swap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "swap_price": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "paired_step": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "mass_zero": [
+      "Quot.sound",
+      "propext"
+    ],
+    "mass_linear": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "coeff_step": [
+      "propext"
+    ],
+    "moment_step": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sign_spectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "step_det": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "variance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "fourth_term": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "geom_rec": [],
+    "geom_closed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "lift_loss": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "cubic_scale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "shift_identity": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "exterior_square": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "geom_bounds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sum_squares": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "cauchy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "weighted_energy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "diagonal_contraction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "mode_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "rectangle_overlap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "placement_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "bounded_width": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "width_from_modes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+}

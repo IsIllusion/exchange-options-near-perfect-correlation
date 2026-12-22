@@ -93,3 +93,20 @@ The [33-row output](results/saddle_audit.csv) retains row counts, normalisation 
 ## 6. Remaining limits of the work
 
 The assumptions concern a particular martingale discretisation, deterministic forward normalisation and European exercise. The rotation changes more than the signs' dependence, while preserving the first forward moments and the log covariance. The unbalanced expansion does not classify cancellation at all higher orders. The coupling has an unspecified constant. There is no certified finite step count or interval bound on all rounding error. The source review and the independent derivations were conducted within this project and are not external peer review.
+
+## 7. Two-date extension in the December 22 revision
+
+| Possible failure | Check and conclusion |
+|---|---|
+| Inferring a price bound from a law bound | The supremum in (24) uses a unit ball defined by the product of fair marginals. It bounds absolute errors. Dividing by a rare option's price can destroy the guarantee. |
+| Conflating tensor formats | The four coordinates are two blocks per asset. The starting-node transition kernel of the exploratory note is a different object. The omitted cut has rank one. |
+| Mistaking one matrix rank for an obstruction to a sum on two cuts | The one-cut singular values give an upper bound on the required common width. The lower bound in Theorem 4 uses the external correlation theorem. Proposition 3 gives a finite lower bound with an explicit cancellation cap. |
+| Conditioning on the wrong event in the odd case | Fix the first asset's last up indicator. This makes the shift on the second factor deterministic, and the remaining one-dimensional random shift belongs entirely to the first factor. The necessity proof only covers the second cut used alone. |
+| Noncausal swap | With two steps and equal volatilities the first-date call changes from \(q\tanh(v_1/\sqrt 2)\) to \(\tfrac12\tanh(v_1/\sqrt 2)\). The swap preserves terminal sums but may reveal future increments. It is a static expectation rule. |
+| Losing the error budget in truncation | The lower-bound rectangle keeps at least \((1+\delta)\mathcal E/2\) of squared energy. Its positive overlap is carried to unweighted labels by contractions on two individual axes. No small weight is inverted. The upper rectangle uses its own cutoff at discarded fraction \(\delta^2\). |
+| Exact or changing tolerance | Theorem 4 needs a fixed \(0<\delta<1\). For zero error and positive correlation, every weight is nonzero and invertible on a finite grid. The effective cutoff argument then no longer applies. |
+| Irregular block lengths | The proof extracts subsequences of normalised log dimensions. A zero limiting coordinate is covered by the direct one-cut product rank. |
+| Logarithmic ambiguity | At \(q=n^{-1/3}(\log n)^d\) the exponent cannot distinguish convergence from divergence. Corollary 3 uses the actual geometric sum. |
+| Overclaiming verification | The [Lean audit](formal/README.md) identifies which hypotheses encode external results and which inequalities the kernel checks. No finite experiment supplies a proof of a limiting exponent. |
+
+The independent count recursion in [code/atg.py](code/atg.py) checks all terminal pairs as integers on 55 grids and tests 440 exchange payoffs. It also checks the three covariance formulas, a direct SVD against the spectrum, the two geometric residuals and the finite width inequality on signed truncated examples. The 144 annual grid rows use each calibration only once per step count. The [48 half-date tests](results/atg_monitor.csv) explicitly sum over the early joint law and the product of marginals. The relative law error, the half-date expectation ratio and the tree-to-Gaussian ratio have different denominators.
