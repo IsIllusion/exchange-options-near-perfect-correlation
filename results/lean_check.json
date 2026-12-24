@@ -5,8 +5,8 @@
     "-DwarningAsError=true"
   ],
   "file": "formal/Exchange.lean",
-  "source_sha256_lf": "149ac08a20aed47887668c6ef90edfa78da2106db4b96c8f1b6b58e495bf14b3",
-  "named_theorems": 61,
+  "source_sha256_lf": "f054650a5c81c8de9e2e280554ba833d8f755deb09feb9fc5460f085be0373a4",
+  "named_theorems": 74,
   "axiom_dependencies": {
     "total_zero": [
       "propext"
@@ -298,6 +298,71 @@
       "propext"
     ],
     "monitoring_call": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "total_sub": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "total_right": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "outer_sum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "early_residual": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "strip_marginal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "threshold_layer": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "threshold_square": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "spectral_increment": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "contract_factors": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "exchange_layers": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "masked_tail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "layered_tail_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "mixed_tail": [
       "Classical.choice",
       "Quot.sound",
       "propext"

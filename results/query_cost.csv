@@ -1,0 +1,7 @@
+method,n,q,d,width,queries,payload_bytes,max_error,median_ms,python,numpy,system,processor
+time,64,0.08,15,1,1296,8712,0.0,0.0082,3.10.9,2.2.6,Windows,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+swap,64,0.08,15,1,1296,8712,0.15939934396811214,0.0089,3.10.9,2.2.6,Windows,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+square,64,0.08,15,225,1296,1960200,0.0005992363634289566,1.3148,3.10.9,2.2.6,Windows,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+repaired,64,0.08,15,225,1296,1977624,0.0008598327275935458,1.321,3.10.9,2.2.6,Windows,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+strip,64,0.08,15,243,1296,2134704,0.0006494943096445605,1.4315,3.10.9,2.2.6,Windows,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+shared,64,0.08,15,243,1296,21648,0.0006494943096444217,0.1117,3.10.9,2.2.6,Windows,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"

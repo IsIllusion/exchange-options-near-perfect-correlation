@@ -1,0 +1,57 @@
+# Literature and priority review
+
+[Report](README.md) · [Search log](queries.csv) · [Existing literature file at the reviewed commit](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/blob/204a3ac1ace4b448e1fb57871861ca9f44a0e977/literature.md)
+
+**24 December 2026.** This is a targeted comparison of public sources. The log records 36 topical web queries, two journal-scope queries and three paper-search queries. Direct checks of known sources supplement the searches. Counts refer to query strings, not independent studies. Abstract screening supports a comparison of problem statements only. The review does not claim exhaustive coverage of subscription databases, nonindexed preprints or other languages. A missing match does not establish priority. The geometric papers are recent work. The following reductions are conditional on the cited results.
+
+## 1. The closest overlap is stronger than the text suggests
+
+[Yan Ru Pei, *The cost of cancellation in tensor crossings*, v1, 18 December 2026](https://peabrane.github.io/files/pei-2026-crossing-cancellation.pdf#page=7), Sections 4–7, is the key comparison. The manuscript cites Pei and explicitly credits the earlier general exponent. The issue is the placement and precision of the attribution.
+
+* **Formula (40).** Pei's equation (6) bounds the squared cosine by $2\,2^{-(J-\log_2 R)^2/(2\sqrt2 B)}$ in the nontrivial rank range. Solving for $\log_2 R$ gives exactly (40). The two cuts, four terminal locations, hub placement and optimising parameter agree. For $\log_2R\ge J$ the lower bound is automatic. Cite Pei (6) next to (40). The [Latent Seminar notes](https://lowrank.github.io/latent-seminar/2026-Fall/on-using-Euclidean-tensor-geometry-for-lower-bounds) give the geometric context, including rectangular projectors and diffusion kernels.
+* **Theorem 4.** Pei's equation (5) already treats two weighted wires. The finite Krawtchouk computation puts the target in precisely that class. A small truncation deals with Pei's dimension hypothesis even if the number of time steps is extremely large in comparison with the effective rank. The argument is below.
+* **Proposition 1.** The spectral-norm lower estimate is elementary. Pei's Section 4 weighted overlap inequality gives the same conclusion after translating the budget. If $C=(\|U\|+\|V\|)/\|U+V\|$, then $\kappa\le C\le\sqrt2\kappa$. The factor two in the squared bound is consistent.
+* **Theorem 6.** The exponent and accessible budget interval are already in Pei's main theorem and Theorem 2. The finite transfer in the paper retains some distinct content. The simultaneous cyclic shift in Lemma 5 preserves the root-sum-square budget before restricting an exactly padded target. Pei's typical-spectrum proof in Section 5 uses slack in an exponent when weighting. The paper should describe the finite constants and budget control as its contribution here.
+
+### Direct derivation of the leading exponent from Pei (5)
+
+Let $G=\mathcal G$ in Section 6.4 and $N=\lceil G\rceil$. The index $N$ measures log dimension and is unrelated to the number of tree steps. For each block $m$ set
+
+$$
+d_m=\min\{m+1,\lceil N/(1-x)\rceil\},\qquad x=\rho^2 .
+$$
+
+At most $e^{-N}$ of each squared spectrum is lost. Also $d_m\le (N+1)M_m$, hence $d_m\le2^{O(N)}$ as required in Pei's Section 6. Normalise the retained spectrum of each block to a probability vector $p_r=x^r/S_{d_m-1}(x)$. If $r$ has this law, its information in bits is
+
+$$
+I_m=-\log_2 p_r=\log_2 S_{d_m-1}(x)-r\log_2 x .
+$$
+
+The first term is $\log_2M_m+O(1)$ by (20) and the tail bound. For $z\ge0$ the second term exceeds $z$ with probability at most $2^{-z}$, by summing the truncated geometric tail from the next integer. Consequently $\sqrt{I_a^2+I_b^2}/N\to1$ in probability. Pei (5) bounds the optimal squared relative error at width $\lfloor2^{Nr}\rfloor$ between two such tail probabilities at $N(r\pm\varepsilon)$ up to vanishing errors. For any $r<1$ the error tends to one and for $r>1$ to zero. The strict gap on either side avoids a need for attainment of an infimum. Projection of any proposed approximation onto the retained axes cannot increase ranks or absolute loss. Zero extension of a successful approximation adds only a vanishing discarded tail. The original and retained norms have ratio tending to one. Thus $\log_2R_\delta/G\to1$. If $N$ repeats, pass to strictly increasing $N$ on a putative violating subsequence and fill unused indices with flat equal wires of log size $\lfloor N/\sqrt2\rfloor$.
+
+This derivation also explains why the price-preserving correction is interesting. Pei's estimate controls norm error on two wires. It does not require an exact pushforward onto every pair of terminal totals. In the [related paper on intermediate observations](https://peabrane.github.io/files/papers/modular-tensor-crossings-with-intermediate-observations.html) the abstract specifies dyadic precision, modular changes and variable cuts. Those conditions differ from preserving a fixed linear map on real arrays here.
+
+### Primary inputs checked for the reduction
+
+The [existence result](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L1183) and [shared-label comparison](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L2205-L2213) in *Arithmetic tensor geometry* allow the real Frobenius cosine test. The [shifted crossing construction](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/curvature.tex#L17-L34) at zero shift gives the exact retained rectangle with real factors. These are the external inputs accepted for the review. Their full proofs and the validity of the underlying spectral theory have not been independently certified here.
+
+## 2. Price asymptotics
+
+| Comparison | Evidence and scope | Consequence for priority |
+|---|---|---|
+| [Bock, *Edgeworth Expansions for Binomial Trees*](https://d-nb.info/1058104284/34#page=34) and [Leduc & Palmer, Section 3, H1](https://www.mdpi.com/2227-9091/11/3/52) | The cited Bock argument takes a positive-definite limiting covariance. H1 of Leduc and Palmer bounds every branch probability away from zero. Checked the assumptions. | Neither cited result directly settles the balanced rare-sign regime. A full comparison must also distinguish an absolute price approximation from relative accuracy of an exponentially small call. |
+| [Muhle-Karbe & Nutz, Theorem 3.1](https://arxiv.org/pdf/1006.2294#page=7), [Gan & Kolaczyk](https://arxiv.org/abs/1708.04018) and [Klebanov et al., Theorem 3.1](https://arxiv.org/pdf/1904.07604#page=7) | The first and third theorems were checked. The middle paper was screened for its count approximation. Gaussian first moments, Skellam approximation and the moment inequality have predecessors. | The defensible contribution is the uniform price coupling and the converse in the original moving parameters. The strict ATM discount alone is weak as a novelty claim. |
+| [Féray, Méliot & Nikeghbali, Theorem 4.3](https://arxiv.org/pdf/1304.2934v4#page=29) and [Proposition 4.14](https://arxiv.org/pdf/1304.2934v4#page=36) | The non-lattice assumption in the comparison theorem concerns the reference law. The mod-Gaussian boundary factor follows from a limiting transform residue. Both statements were checked. | The quartic boundary and the power three have a known mechanism. The call-level transfer for moving rows and the proof of necessity outside the expansion carry more weight. |
+| [Gao & Zhu, Proposition 11](https://arxiv.org/pdf/1903.06371v2#page=9) | A prior precise-deviation result treats functions of an excess under a quantitative transform convergence hypothesis. Checked the statement. | The review found no direct substitution that supplies the present varying exponential payoff without a rate condition. Avoid claiming the first tail-to-payoff transfer. |
+| [Friz, Gerhold & Pinter](https://arxiv.org/abs/1604.01281) and [Mijatović & Tankov](https://arxiv.org/pdf/1207.0843) | Abstract and selected results, respectively. Moderate deviations of calls and moving-strike diffusion/jump comparisons have a substantial literature. | A fixed underlying process with a shrinking clock differs from a sequence with changing jump size, intensity and Gaussian comparator. The explicit oscillating-sequence criterion is a promising model-specific contribution. |
+
+## 3. Nearby work that the manuscript should address
+
+* [Diaconis & Griffiths, *Exchangeable pairs of Bernoulli random variables, Krawtchouck polynomials, and Ehrenfest urns*](https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-842X.2012.00654.x). The abstract identifies bivariate binomial Lancaster laws, Krawtchouk eigenfunctions and correlated Bernoulli sums. This is a closer citation for Lemma 1 than just the general multivariate introduction. The replication across two independent blocks is elementary.
+* [Guo & Qiu, *A conservative low rank tensor method for the Vlasov dynamics*](https://arxiv.org/abs/2201.10397). The abstract describes protecting prescribed moments and truncating the remaining modes. Preserving specified linear functionals under compression is an established idea. The second-cut rank-two residual swap for this entire terminal-total map is more specific.
+* [van Damme, Sreedhar & Ganahl](https://arxiv.org/abs/2505.17033), [Kastoryano & Pancotti](https://arxiv.org/abs/2203.02804) and [Arenstein & Kastoryano](https://arxiv.org/abs/2601.00009). These abstracts describe binomial exotic pricing, multi-asset Fourier pricing and full-grid PDE solvers, respectively. Their representations and cost variables differ from the common matrix rank of two cuts. Use these papers to motivate an algorithmic benchmark, without transferring the lower bound to their methods.
+* [Sester, *On intermediate Marginals in Martingale Optimal Transportation*](https://arxiv.org/abs/2307.09710) and [Stebegg on Asian options](https://arxiv.org/abs/1412.1429). These abstracts show why intermediate information and martingale restrictions have financial meaning. The paper here fixes one signed approximation problem. Robust optimisation over positive martingale couplings is a separate question.
+* [Ben Daniel, *The Complexity of Robust Pricing for a European Exchange Option*](https://www.preprints.org/manuscript/202612.1115). The preprint studies joint martingale couplings of individually specified laws under a computational input model. Its abstract and introduction do not imply a width lower bound on the fixed law here. The close title makes it worth distinguishing explicitly.
+* [Kindler & O'Donnell, *Gaussian Noise Sensitivity and Fourier Tails*](https://www.cs.cmu.edu/~odonnell/papers/gaussian-noise-sensitivity.pdf). The link between correlation changes and spectral tails has substantial precedent. The [midpoint test](midpoint.md) in this review uses an integrated threshold identity and a Laplace limit for triangular binomial laws. Its priority has not been established.
+
+**Conclusion.** I found no direct statement combining the full near-correlation call classification with a two-cut, terminal-exact correction. I would credit the classification and the special correction provisionally, subject to refereeing. The general crossing exponent, its finite flat cosine inequality and the general idea of conservative truncation should be explicitly attributed.
