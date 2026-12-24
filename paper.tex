@@ -8,7 +8,7 @@
 \usepackage{titlesec,needspace}
 \usepackage[hidelinks,
 pdftitle={Exchange Options near Perfect Correlation},
-pdfauthor={IsIllusion},
+pdfauthor={Chen Xin, OpenAI},
 pdfsubject={Pricing error and the cost of preserving two-date information}]{hyperref}
 \pagestyle{plain}
 \titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
@@ -48,7 +48,7 @@ pdfsubject={Pricing error and the cost of preserving two-date information}]{hype
 
 \title{Exchange Options near Perfect Correlation}
 \newcommand{\papersubtitle}{Pricing error and the cost of preserving two-date information}
-\author{\href{https://github.com/IsIllusion}{IsIllusion}}
+\author{Chen Xin, OpenAI}
 \date{24 December 2026}
 \makeatletter
 \renewcommand{\@maketitle}{%
@@ -60,7 +60,7 @@ pdfsubject={Pricing error and the cost of preserving two-date information}]{hype
   {\large\itshape \papersubtitle\par}
   \vspace{11pt}
   \ifx\@author\@empty\else{\normalsize\@author\par}\vspace{4pt}\fi
-  {\small Working paper\enspace\textperiodcentered\enspace\@date\par}
+  {\small Final manuscript\enspace\textperiodcentered\enspace\@date\par}
   \endgroup
   \vspace{8pt}}
 \makeatother
@@ -1264,7 +1264,7 @@ The Gaussian routine evaluates \(\Phi(-x)\) by the positive series for \(e^{x^2/
 
 A separate 95-digit calculation sums the four tilted one-step probabilities directly and solves \(K_n'(t)=k\) by Newton iteration in 33 cases. With \(g=k=0.4,\ q=j^{-2},\ n=j^6/64\) and \(j=4096\), the difference of the two saddle exponents is \(2.6666631\) for \(h=0\) and \(0.1666666\) for either \(h=\pm g/j\). The limits are \(8/3\) and \(1/6\). This checks the transform and the saddle displacement separately from the finite prices. Only four terms are summed per iteration, irrespective of the nominal number of steps.
 
-The repository includes a literature review and proof audit. The checks are internal replications. This working paper has not undergone external peer review.
+The OpenAI credit reflects assistance from ChatGPT and Codex. The repository includes a literature review and an internal proof audit. The manuscript has not undergone external peer review.
 
 \subsection{Reconstructing the two-date diagnostics}
 The script \texttt{code/atg.py} starts with a unit mass at \((0,0)\). At each step it adds four shifted copies of the previous count matrix with weights \(p/2,q/2,q/2,p/2\). For the small grids \(q=c/d\), each step uses the integer weights \(d-c,c,c,d-c\), retaining a common denominator \((2d)^m\) after \(m\) steps. This permits entrywise comparison of terminal probabilities after either split without taking a floating-point difference. The odd case appends a separate two-by-two law. The test also checks both within-asset marginals, the covariance of the early counts and the projected error.
@@ -1345,7 +1345,7 @@ For Corollary~\ref{cor:both}, \texttt{contract\_factors} proves that summing the
 
 \begingroup\small
 \topic{Suggested citation.}
-IsIllusion (2026). \emph{Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information}. Working paper, version 1.3.0, 24 December.
+Chen Xin and OpenAI (2026). \emph{Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information}. Final manuscript, version 1.3.1, 24 December.
 \par\noindent\url{https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
 \par\noindent
 \textcopyright\ 2026 IsIllusion. \href{https://github.com/IsIllusion/exchange-options-near-perfect-correlation/blob/main/LICENSE}{MIT + NO CLAUDE License (MITNC-1.0)}. The source data retain their providers' terms.

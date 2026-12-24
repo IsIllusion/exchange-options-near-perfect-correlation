@@ -2,11 +2,19 @@
 
 *Pricing error and the cost of preserving two-date information*
 
-[IsIllusion](https://github.com/IsIllusion) · Working paper · 24 December 2026 · Version 1.3.0
+**Chen Xin, OpenAI**
 
-[**Read the paper (PDF)**](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf) · [LaTeX](paper.tex) · [中文研究摘要](研究发现.md) · [Lean proofs](formal/README.md) · [How to cite](#how-to-cite) · [Reproduce the experiments](#reproduction) · [MITNC-1.0](LICENSE)
+**Project status** · Completed on 24 December 2026 · Version 1.3.1
 
-A table can preserve **every terminal price** and still misprice the same exchange fixed halfway to maturity. We derive the residual bias, show how to protect the earlier fixing, and measure the rank cost of using one table for both dates. [Section 8](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf#page=12) contains the two main midpoint results. [Tables 6–8](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf#page=19) test the construction and compare its computational cost.
+[**Read the final paper (PDF)**](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf) · [LaTeX](paper.tex) · [中文研究摘要](研究发现.md) · [Lean proofs](formal/README.md) · [How to cite](#how-to-cite) · [Reproduce the experiments](#reproduction) · [MITNC-1.0](LICENSE)
+
+A pricing table can preserve **every terminal price** and still misprice the same exchange fixed halfway to maturity. The paper derives the midpoint bias and shows how to correct it without increasing the leading rank exponent under the stated two-cut constraint.
+
+The completed project includes the 36-page manuscript, replication code, archived results and Lean proofs for 74 named results. The OpenAI credit reflects assistance from ChatGPT and Codex. The manuscript has not undergone external peer review.
+
+## Main findings
+
+[Section 8](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf#page=12) derives the midpoint bias and the correction. [Tables 6–8](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf#page=19) test the construction and compare its computational cost.
 
 The two signs disagree with probability $q=(1-\rho)/2$ per step. Assume the individual total volatilities stay bounded above and away from zero, with $(v_1-v_2)^2=O(q)$ as $q\to0$. We require the same compressed table to track both the tree and the Gaussian benchmark, using the benchmark as the denominator for both comparisons.
 
@@ -41,9 +49,11 @@ At 4,194,304 steps on $q=n^{-1/4}$ the [midpoint overpricing](results/midpoint_p
 
 If a factor must pair one early state and one later return, there are two ways to pair the four counts. One groups the paths by asset. The other links an early trigger to the other asset’s later return. A single cut needs order $s_n^2$ terms for the monitored law, where $s_n=\sum_{r=0}^{\lfloor n/2\rfloor}\rho^{2r}$. Mixing the cuts is necessary to improve that exponent. The improvement requires growing cancellation. If same-period factors are allowed, the exact independent-block formula has rank one. It was the fastest method in the [1,296-query comparison](results/query_cost.csv). The implemented strip uses the explicit bounded construction. The unrestricted exponent is an existence result.
 
-Appendix B changes the branch law while keeping log covariance fixed. Appendix C gives the geometric reduction and Theorem 8 on growing cancellation budgets, using [Pei's flat construction](https://peabrane.github.io/files/crossing-cancellation.html). See [480 shift tests](results/weighted_shifts.csv) and Table 9. This working paper has not undergone external peer review.
+Appendix B changes the branch law while keeping log covariance fixed. Appendix C gives the geometric reduction and Theorem 8 on growing cancellation budgets, using [Pei's flat construction](https://peabrane.github.io/files/crossing-cancellation.html). See [480 shift tests](results/weighted_shifts.csv) and Table 9.
 
 [Lean 4.24.0](formal/Exchange.lean) verifies 74 named results including finite price preservation for arbitrary signed residuals, threshold layer summation, the masked spectral bound and contraction of separated terms. The full probability estimates and the ATG construction remain paper or external inputs. See [Appendix E and the verification guide](formal/README.md) and [GitHub Actions](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/actions/workflows/verify.yml).
+
+Version 1.3.1 finalises the byline, citation metadata and project status. The mathematical results, experiments and Lean proofs are unchanged from [version 1.3.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/7630c091e76ebac95c737c53c2b25a16b31314b7).
 
 The [internal review and independent checks](review/v1.2.0/README.md) refer to the [previous version 1.2.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/204a3ac1ace4b448e1fb57871861ca9f44a0e977). Earlier snapshots remain available for [version 1.1.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/df60c6a5b738781653d5d00e9faf38c8fd2e3728) and [version 1.0.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/0b57b4f4ef8f00722ed94626e7069496f8290ebd).
 
@@ -51,22 +61,22 @@ The [internal review and independent checks](review/v1.2.0/README.md) refer to t
 
 If you refer to the theorems, numerical methods or experimental results, please cite the paper. For replication, also record the Git commit you used.
 
-> IsIllusion (2026). *Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information*. Working paper, version 1.3.0, 24 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
+> Chen Xin and OpenAI (2026). *Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information*. Final manuscript, version 1.3.1, 24 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
 
 [Download BibTeX](citation.bib) · [Citation File Format](CITATION.cff)
 
 ```bibtex
-@unpublished{IsIllusion2026ExchangeOptions,
-  author = {{IsIllusion}},
+@unpublished{ChenOpenAI2026ExchangeOptions,
+  author = {{Chen Xin} and {OpenAI}},
   title  = {Exchange Options near Perfect Correlation: Pricing Error and the Cost of Preserving Two-Date Information},
   year   = {2026},
   month  = dec,
-  note   = {Working paper, version 1.3.0, 24 December 2026},
+  note   = {Final manuscript, version 1.3.1, 24 December 2026},
   url    = {https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
 }
 ```
 
-如引用本文定理、证明或数值结果，请使用以上工作论文条目。复制实验时，请同时注明所用的 Git 提交编号。原始汇率数据请另行注明欧洲央行和美联储的来源。
+如引用本文定理、证明或数值结果，请使用以上定稿的引用信息。复制实验时，请同时注明所用的 Git 提交编号。原始汇率数据请另行注明欧洲央行和美联储的来源。
 
 ## Experiments
 

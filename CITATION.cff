@@ -1,11 +1,13 @@
 cff-version: "1.2.0"
-message: "Please cite the working paper below when using its results, code or figures."
+message: "Please cite the final manuscript below when using its results, code or figures."
 type: "software"
 title: "Exchange Options near Perfect Correlation — Replication code and results"
 authors:
-  - name: "IsIllusion"
+  - family-names: "Chen"
+    given-names: "Xin"
     website: "https://github.com/IsIllusion"
-version: "1.3.0"
+  - name: "OpenAI"
+version: "1.3.1"
 date-released: "2026-12-24"
 repository-code: "https://github.com/IsIllusion/exchange-options-near-perfect-correlation"
 url: "https://github.com/IsIllusion/exchange-options-near-perfect-correlation"
@@ -14,11 +16,13 @@ preferred-citation:
   type: "unpublished"
   title: "Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information"
   authors:
-    - name: "IsIllusion"
+    - family-names: "Chen"
+      given-names: "Xin"
       website: "https://github.com/IsIllusion"
+    - name: "OpenAI"
   year: 2026
   month: 12
   date-released: "2026-12-24"
-  version: "1.3.0"
-  notes: "Working paper, version 1.3.0, 24 December 2026"
+  version: "1.3.1"
+  notes: "Final manuscript, version 1.3.1, 24 December 2026"
   url: "https://github.com/IsIllusion/exchange-options-near-perfect-correlation"
