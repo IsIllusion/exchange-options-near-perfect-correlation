@@ -129,7 +129,7 @@ def pascal : Nat → Nat → R
   | 0, _+1 => 0
   | n+1, r+1 => pascal n (r+1) + pascal n r
 
-/-- Unnormalised diagonalisation in Lemma 3. This expands the actual
+/-- Unnormalised diagonalisation in the two-block spectrum lemma. This expands the actual
     four-way branch recursion for all n, r, s, including r or s above n. -/
 theorem sign_spectrum (q : R) (n r s : Nat) :
     moment q n r s =
@@ -164,7 +164,7 @@ theorem step_det (q : R) : (1-q)^2 - q^2 = 1-2*q := by grind
 theorem variance (v w q : R) :
     (1-q)*(v-w)^2 + q*(v+w)^2 = v^2+w^2-2*(1-2*q)*v*w := by grind
 
-/-- Algebra of the fourth-moment term in Proposition 1 with h^2 = q*b.
+/-- Algebra of the fourth-moment term in the unbalanced case with h^2 = q*b.
     This is the even-moment expression, not the biased centred cumulant. -/
 theorem fourth_term (h g q b : R) (hb : h^2 = q*b) :
     (1-q)*h^4+q*g^4-3*((1-q)*h^2+q*g^2)^2 =
@@ -187,7 +187,7 @@ theorem geom_closed (x : R) (m : Nat) : (1-x)*geom x m = 1-x^(m+1) := by
     rw [geom, Semiring.pow_succ x (m+1)]
     grind
 
-/-- Equation (28), including the one-step endpoints of both blocks. -/
+/-- Projection loss, including the one-step endpoints of both blocks. -/
 theorem lift_loss (x : R) (a b : Nat) :
     geom x (a+1) * geom x (b+1) = geom x (a+b+2) + x * geom x a * geom x b := by
   induction a with
@@ -238,7 +238,7 @@ variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
 
 attribute [local instance] Semiring.natCast
 
-/-- Equation (29), expressed without division or a minimum. The last
+/-- Finite geometric bounds, expressed without division or a minimum. The last
     inequality is the lower bound after clearing the positive denominator. -/
 theorem geom_bounds (x : R) (m : Nat) (h0 : 0 ≤ x) (h1 : x ≤ 1) :
     0 ≤ (m:R) ∧ 0 ≤ geom x m ∧ geom x m ≤ (m:R)+1 ∧
@@ -342,7 +342,7 @@ theorem rectangle_overlap (xs : List (R × R)) (d E : R) (hd : 0 < d)
     grind
   · grind
 
-/-- The geometric optimisation in (31), conditional on the external
+/-- The geometric optimisation for the crossing bound, conditional on the external
     spectral comparison at the chosen placement. A,B are the two log sizes,
     J the length, L the log width, and P the sum and cosine penalty.
     A*a + B*b = J encodes alignment. Distances are r,s. The caller handles
@@ -372,7 +372,7 @@ theorem placement_bound (A B a b J L P t r s : R)
   rw [← opt]
   grind
 
-/-- Proposition 3 after the two singular-value inequalities.
+/-- Bounded cancellation after the two singular-value inequalities.
     u, v are the overlaps. A, B, s and E are the squared norms of the two
     terms, their sum and the target. k2 is the squared cancellation cap. -/
 theorem bounded_width (u v A B s E r k2 d : R) (hs : 0 < s) (hr : 0 ≤ r)
@@ -731,8 +731,62 @@ theorem total_perm {α : Type} {xs ys : List α} (f : α → R) (h : xs.Perm ys)
     grind
   | trans h k i j => exact i.trans j
 
+/-- A signed core and an arbitrary discarded array on equal blocks.
+    Swap only the discarded array. Every function of the totals agrees. -/
+theorem repair_price (xs ys zs : List Nat)
+    (B D : Nat → Nat → Nat → Nat → R) (F : Nat → Nat → R) :
+    total xs (fun i => total ys (fun j =>
+      total zs (fun u => total zs (fun v =>
+        (B i j u v + D i j v u) * F (i+j) (u+v))))) =
+    total xs (fun i => total ys (fun j =>
+      total zs (fun u => total zs (fun v =>
+        (B i j u v + D i j u v) * F (i+j) (u+v))))) := by
+  apply congrArg (total xs)
+  funext i
+  apply congrArg (total ys)
+  funext j
+  simp only [Semiring.right_distrib, total_add]
+  rw [total_swap zs zs (fun u v => D i j v u * F (i+j) (u+v))]
+  apply congrArg (fun s => _ + s)
+  apply congrArg (total zs)
+  funext u
+  apply congrArg (total zs)
+  funext v
+  rw [Nat.add_comm v u]
+
+/-- The exact squared loss from permuting the residual. -/
+theorem repair_loss {α : Type} (xs : List α) (σ : α → α)
+    (perm : (xs.map σ).Perm xs) (d : α → R) :
+    total xs (fun i => (d (σ i) - d i)^2) =
+      2 * (total xs (fun i => d i ^ 2) - total xs (fun i => d i * d (σ i))) := by
+  have same := total_perm (fun i => d i ^ 2) perm
+  rw [total_map] at same
+  have expand (ys : List α) :
+      total ys (fun i => (d (σ i) - d i)^2) =
+      total ys (fun i => d (σ i) ^ 2) + total ys (fun i => d i ^ 2) -
+        2 * total ys (fun i => d i * d (σ i)) := by
+    induction ys with
+    | nil => simp only [total]; grind
+    | cons i ys ih => simp only [total]; grind
+  rw [expand, same]
+  grind
+
 section Transfer
 variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+/-- Energy added on disjoint rows respects the original squared budget. -/
+theorem repair_budget (branch core tail k2 : R)
+    (ht : 0 ≤ tail) (hk : 1 ≤ k2) (hb : branch ≤ k2 * core) :
+    branch + tail ≤ k2 * (core + tail) := by
+  have h := OrderedRing.mul_le_mul_of_nonneg_right hk ht
+  grind
+
+/-- If both pricing comparisons are accurate within e in the same units,
+    the uncompressed tree and Gaussian values differ by at most 2e. -/
+theorem joint_price_bound (tree normal z e : R)
+    (ht : -e ≤ z-tree ∧ z-tree ≤ e) (hn : -e ≤ z-normal ∧ z-normal ≤ e) :
+    -(2*e) ≤ tree-normal ∧ tree-normal ≤ 2*e := by
+  grind
 
 theorem total_positive {α : Type} (xs : List α) (f : α → R)
     (hf : ∀ i, 0 ≤ f i) : 0 ≤ total xs f := by
@@ -1063,6 +1117,10 @@ end Exchange
 #print axioms Exchange.total_scale
 #print axioms Exchange.total_map
 #print axioms Exchange.total_perm
+#print axioms Exchange.repair_price
+#print axioms Exchange.repair_loss
+#print axioms Exchange.repair_budget
+#print axioms Exchange.joint_price_bound
 #print axioms Exchange.total_positive
 #print axioms Exchange.exists_below_mean
 #print axioms Exchange.weighted_relabelling

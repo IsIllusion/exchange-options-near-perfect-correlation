@@ -5,8 +5,8 @@
     "-DwarningAsError=true"
   ],
   "file": "formal/Exchange.lean",
-  "source_sha256_lf": "7eed30eb5789617019b509e5a6bfbcb2a71e81f135b290a139ed65518b09e6f8",
-  "named_theorems": 57,
+  "source_sha256_lf": "149ac08a20aed47887668c6ef90edfa78da2106db4b96c8f1b6b58e495bf14b3",
+  "named_theorems": 61,
   "axiom_dependencies": {
     "total_zero": [
       "propext"
@@ -213,6 +213,26 @@
       "propext"
     ],
     "total_perm": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "repair_price": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "repair_loss": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "repair_budget": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "joint_price_bound": [
       "Classical.choice",
       "Quot.sound",
       "propext"

@@ -1,46 +1,53 @@
 # Exchange Options near Perfect Correlation
 
-*Relative pricing error, cubic convergence and crossed tensor ranks*
+*Pricing error and the cost of preserving two-date information*
 
-[IsIllusion](https://github.com/IsIllusion) · Working paper · 22 December 2026 · Version 1.1.0
+[IsIllusion](https://github.com/IsIllusion) · Working paper · 24 December 2026 · Version 1.2.0
 
 [**Read the paper (PDF)**](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf) · [LaTeX](paper.tex) · [中文研究摘要](研究发现.md) · [Lean proofs](formal/README.md) · [How to cite](#how-to-cite) · [Reproduce the experiments](#reproduction) · [MITNC-1.0](LICENSE)
 
-When two assets move almost in lockstep, an exchange option can become very cheap. How many time steps does a tree need to price it accurately **relative to its value**?
+How fine must a four-branch tree be to price an exchange option accurately, and what rank does it take to preserve that price when a midpoint observation matters?
 
-The paper studies a four-branch martingale tree in which the two signs disagree with probability $q=(1-\rho)/2$ per step. At equal volatility, the local price curve requires $nq\to\infty$. For a fixed positive log strike and a squared volatility gap of order at most $q$, the necessary and sufficient condition is $nq^3\to\infty$. A second route emerges for moving strikes below a single jump. Rotating the risk factors can change the conclusion even with identical log covariance.
+The two signs disagree with probability $q=(1-\rho)/2$ per step. Assume the individual total volatilities stay bounded above and away from zero, with $(v_1-v_2)^2=O(q)$ as $q\to0$. We require the same compressed table to track both the tree and the Gaussian benchmark, using the benchmark as the denominator for both comparisons.
+
+| Price test | Necessary and sufficient grid condition | Sharp width with midpoint monitoring |
+|---|---|---|
+| Uniform on a fixed number of spread standard deviations around the forward | $nq\to\infty$ | $(1/q)^{\sqrt{2}+o(1)}$ |
+| One fixed positive log strike | $nq^3\to\infty$ | $(1/q)^{\sqrt{2}+o(1)}$ |
+
+The last column requires a fixed relative tolerance in the weighted two-date norm of equation (15), with a sum on two specified matrix cuts. With bounded cancellation the width has order $q^{-2}$ in both rows. Theorems 1 and 2 give the pricing conditions for this branch law, including other volatility gaps and moving strikes under the stated assumptions. Theorem 5 proves the joint result.
+
+## How the two parts fit together
+
+* **Why terminal prices alone do not imply the bound.** For equal blocks, swapping the two blocks of one asset preserves every terminal expectation at rank one on the second cut. It also destroys the first-date correlation. At 256 steps the median swapped-to-original price ratio for an exchange fixed halfway through the tree was 30.45 in the 16 ECB USD/HKD calibrations.
+* **Where the lower bound enters.** Theorem 4 applies the [shared-label comparison](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf) and [exact crossing construction](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf) to the monitored count law. Either price criterion forces the effective spectral size of a half block to be asymptotic to $1/(4q)$. The excluded cut already has rank one.
+* **Why the same width suffices.** Lemma 2 retains a square of leading modes and swaps only the residual. This restores every terminal price at a cost of at most two extra ranks on the second cut for equal blocks. Theorem 5 also handles an odd final step. The construction allows signed weights. A four-step counterexample in Section 7.1 explains the distinction from a tradable martingale model.
+
+[Table 5 and its 192 comparisons](results/repair_fx.csv) use annual historical covariance inputs. In the ECB USD/HKD sample, the median ratio at log strike 0.01 was 1.6187 on the tree, 0.9569 after truncation, and 1.6187 after correction. Agreement with the benchmark can conceal a compression error. All premiums are model outputs. The rank bounds concern this representation and give no lower bound on the runtime of European pricing.
 
 ![Three correlation paths and a comparison of two trees with the same covariance](figures/wing.png)
 
-The plots show log ratios of model prices. The original tree and the rotated tree can have different limits along the same correlation path. The paper gives assumptions and proofs in Sections 4–7. This is a working paper without external peer review.
+Appendix B changes the branch law while keeping log covariance fixed. Appendix C gives the geometric reduction and Theorem 6 on growing cancellation budgets, using [Pei's flat construction](https://peabrane.github.io/files/crossing-cancellation.html). See [480 shift tests](results/weighted_shifts.csv) and Table 6. This working paper has not undergone external peer review.
 
-## What changes when the monitoring date matters?
+[Lean 4.24.0](formal/Exchange.lean) verifies 61 named results including finite price preservation for arbitrary signed residuals, the permuted loss identity and the spectral threshold equivalence. The full probability estimates and the ATG construction remain paper or external inputs. See [Appendix E and the verification guide](formal/README.md) and [GitHub Actions](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/actions/workflows/verify.yml).
 
-The two-block count law preserves information that a European exchange option never observes. For equal blocks, swapping the blocks of one asset gives a rank-one law on the second cut that preserves every terminal price. Yet for an exchange payoff fixed halfway through the tree, the median swapped-to-original expectation ratio for the 16 ECB USD/HKD years is 30.45 at 256 steps. These are model comparisons using historical covariance.
-
-Section 10 connects the block spectrum to the price thresholds. It applies the [shared-label comparison](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf) and the [exact crossing construction](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf) to two specified cuts under a weighted error norm. It also gives an elementary finite lower bound for bounded cancellation. The excluded cut already has rank one. No general computational lower bound for European pricing follows.
-
-Theorem 5 gives a finite bound for growing cancellation budgets. A simultaneous shift of both copies of each label prevents diagonal reweighting from increasing the squared norm budget. This transfers [Pei's flat construction](https://peabrane.github.io/files/crossing-cancellation.html) to unequal blocks with a width of order $M_a M_b/K^2$ over the stated range. See [480 shift tests](results/weighted_shifts.csv) and Table 5.
-
-The [Lean file](formal/Exchange.lean) includes 57 named theorems and auxiliary lemmas. It proves the equivalence between the spectral and disagreement thresholds for every positive integer power. The moving-strike and rank-limit proofs use explicit analytic and geometric hypotheses. [Appendix B and the verification guide](formal/README.md) describe exactly what is covered. [GitHub Actions](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/actions/workflows/verify.yml) checks the pinned Windows toolchain, theorem dependencies and manuscript tables.
-
-The [version 1.0.0 snapshot](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/0b57b4f4ef8f00722ed94626e7069496f8290ebd) remains available.
+Earlier snapshots remain available for [version 1.1.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/df60c6a5b738781653d5d00e9faf38c8fd2e3728) and [version 1.0.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/0b57b4f4ef8f00722ed94626e7069496f8290ebd).
 
 ## How to cite
 
 If you refer to the theorems, numerical methods or experimental results, please cite the paper. For replication, also record the Git commit you used.
 
-> IsIllusion (2026). *Exchange Options near Perfect Correlation: Relative pricing error, cubic convergence and crossed tensor ranks*. Working paper, version 1.1.0, 22 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
+> IsIllusion (2026). *Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information*. Working paper, version 1.2.0, 24 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
 
 [Download BibTeX](citation.bib) · [Citation File Format](CITATION.cff)
 
 ```bibtex
 @unpublished{IsIllusion2026ExchangeOptions,
   author = {{IsIllusion}},
-  title  = {Exchange Options near Perfect Correlation: Relative Pricing Error, Cubic Convergence and Crossed Tensor Ranks},
+  title  = {Exchange Options near Perfect Correlation: Pricing Error and the Cost of Preserving Two-Date Information},
   year   = {2026},
   month  = dec,
-  note   = {Working paper, version 1.1.0, 22 December 2026},
+  note   = {Working paper, version 1.2.0, 24 December 2026},
   url    = {https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
 }
 ```
@@ -56,6 +63,7 @@ If you refer to the theorems, numerical methods or experimental results, please 
 | Single-jump counterexamples | [Comparator-based strikes](results/one_jump.csv) · [Explicit construction](results/explicit_jump.csv) |
 | Historical FX calibrations, 2010–2025 | [576 price comparisons](results/fx_prices.csv) · [Annual summaries](results/fx_summary.csv) |
 | Two-date law and terminal pricing | [55 small cases](results/atg_small.csv) · [144 annual grid checks](results/atg_fx.csv) · [48 interim claims](results/atg_monitor.csv) · [Table 4](results/atg_summary.csv) |
+| Terminal preservation under monitoring | [270 dense tests](results/repair_small.csv) · [192 calibrated prices](results/repair_fx.csv) · [Code](code/repair.py) |
 | Machine-checked finite results | [Source](formal/Exchange.lean) · [Verification guide](formal/README.md) · [Axiom reports](results/lean_check.json) |
 | Independent numerical checks | [33 saddlepoint tests](results/saddle_audit.csv) · [Price and input checks](results/checks.json) |
 
@@ -72,10 +80,11 @@ python code/audit.py
 python code/figures.py
 python code/atg.py
 python code/weighted.py
+python code/repair.py
 python code/check_tables.py
 ```
 
-Use Python without the optimisation flag so assertions remain active. After installation, the analysis runs offline. They write into the local results and figures directories. No random seeds or market subscriptions are required. The search logs are retained research records, independent of the numerical scripts.
+Use Python without the optimisation flag so assertions remain active. After installation, the scripts run offline and write into the local results and figures directories. No random seeds or market subscriptions are required. The search logs are retained research records, independent of the numerical scripts.
 
 ### Verify the Lean proofs
 
@@ -122,12 +131,14 @@ Each source uses its own dates. No winsorisation, annual selection, missing-day 
 | atg_fx.csv | Block energy, first-cut rank and lower bound under a unit cancellation budget for every annual calibration and grid |
 | atg_monitor.csv | Original and swapped expectations for an exchange payoff fixed halfway through a 256-step tree |
 | atg_summary.csv | Table 4 with each statistic aggregated separately across years |
+| repair_small.csv | Both ranks, loss and maximum terminal discrepancy for every cutoff on the small grids, including odd horizons |
+| repair_fx.csv | Direct, truncated and corrected prices at 256 steps, the chosen width and both weighted errors for Table 5 |
 | weighted_shifts.csv | All 12 finite examples, including shifts, ranks and the before-projection average of the squared budget |
-| lean_check.json | Normalised proof-source digest and Lean dependencies for 57 named declarations |
+| lean_check.json | Normalised proof-source digest and Lean dependencies for 61 named declarations |
 | checks.json | Numerical comparisons and data checks |
 | search_queries.csv, source_lookups.csv | Discovery queries and locator attempts. See literature.md for the scope of the search. |
 
-Direct finite sums can contain rounded inputs, truncation and machine error. The comparisons are deterministic diagnostics. See Appendix A for tail evaluation and truncation bounds.
+Direct finite sums can contain rounded inputs, truncation and machine error. The comparisons are deterministic diagnostics. See Appendix D for tail evaluation and truncation bounds.
 
 ## License and data attribution
 

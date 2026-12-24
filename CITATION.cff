@@ -5,20 +5,20 @@ title: "Exchange Options near Perfect Correlation — Replication code and resul
 authors:
   - name: "IsIllusion"
     website: "https://github.com/IsIllusion"
-version: "1.1.0"
-date-released: "2026-12-22"
+version: "1.2.0"
+date-released: "2026-12-24"
 repository-code: "https://github.com/IsIllusion/exchange-options-near-perfect-correlation"
 url: "https://github.com/IsIllusion/exchange-options-near-perfect-correlation"
 license-url: "https://github.com/IsIllusion/exchange-options-near-perfect-correlation/blob/main/LICENSE"
 preferred-citation:
   type: "unpublished"
-  title: "Exchange Options near Perfect Correlation: Relative pricing error, cubic convergence and crossed tensor ranks"
+  title: "Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information"
   authors:
     - name: "IsIllusion"
       website: "https://github.com/IsIllusion"
   year: 2026
   month: 12
-  date-released: "2026-12-22"
-  version: "1.1.0"
-  notes: "Working paper, version 1.1.0, 22 December 2026"
+  date-released: "2026-12-24"
+  version: "1.2.0"
+  notes: "Working paper, version 1.2.0, 24 December 2026"
   url: "https://github.com/IsIllusion/exchange-options-near-perfect-correlation"

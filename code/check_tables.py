@@ -1,8 +1,9 @@
-"""Check the five printed tables, selected prose figures and source completeness."""
+"""Check the six printed tables, selected prose figures and source completeness."""
 from pathlib import Path
 import csv
 import math
 import json
+from statistics import median
 import re
 root=Path(__file__).resolve().parents[1]
 tex=(root/'paper.tex').read_text(encoding='utf-8')
@@ -71,6 +72,58 @@ small = rows("atg_small")
 assert len(small)==55 and all(r["terminal_integer_match"]=="True" for r in small)
 assert max(float(r["max_basis_error"]) for r in small) < 2e-13
 assert max(float(r["max_price_gap"]) for r in small) < 5e-15
+cases = rows("repair_small")
+assert {(int(r["n"]), float(r["q"]), int(r["d"])) for r in cases} == {
+    (n, q, d) for n in range(2, 14) for q in (0., 1/256, 1/16, 1/4, 1/2)
+    for d in range(1, n//2+2)}
+assert len(cases) == 270
+for r in cases:
+    n, q, d = int(r["n"]), float(r["q"]), int(r["d"])
+    mul = 1 + n%2
+    assert int(r["rank_u"]) <= mul*d*d and int(r["rank_v"]) <= mul*2
+    assert float(r["kappa"]) <= 1+2e-13 and float(r["terminal_gap"]) < 2e-16
+    loss, even = float(r["loss"]), float(r["even_loss"])
+    if n%2:
+        assert loss <= math.hypot(1, 1-2*q)*even + 2e-13
+    else:
+        assert abs(loss-even) < 2e-13
+fixed = rows("repair_fx")
+def key(r):
+    return r["sample"], r["year"], r["n"], r["label"]
+trees = {key(r): r for r in rows("fx_prices") if r["n"] == "256"}
+assert len(fixed) == len(trees) == 192 and set(map(key, fixed)) == set(trees)
+assert sum(float(r["low_price"]) < 0 for r in fixed) == 8
+assert max(float(r["price_gap"]) for r in fixed) < 4e-16
+for r in fixed:
+    orig = trees[key(r)]
+    assert all(float(r[k]) == float(orig[k]) for k in ("k", "q", "benchmark"))
+    assert abs(float(r["tree"])-float(orig["tree"])) < 1e-13
+    assert abs(float(r["repaired_price"])-float(r["tree"])) == float(r["price_gap"])
+    for col, ratio in (("tree","tree_ratio"),("low_price","low_ratio"),("repaired_price","repair_ratio")):
+        assert float(r[col]) / float(r["benchmark"]) == float(r[ratio])
+    a, d, x = int(r["n"])//2, int(r["d"]), (1-2*float(r["q"]))**2
+    assert 1 <= d <= a+1 and int(r["width"]) == max(2, d*d)
+    # Independent geometric sums include the diagonal modes fixed by the swap.
+    def spectral_loss(t):
+        full = sum(x**i for i in range(a+1))**2
+        tail = full - sum(x**i for i in range(t))**2
+        diag = sum(x**(2*i) for i in range(t, a+1))
+        return tail/full, 2*(tail-diag)/full
+    low, corr = spectral_loss(d)
+    assert abs(low-float(r["low_loss"])**2) < 1e-13
+    assert abs(corr-float(r["repair_loss"])**2) < 1e-13
+    assert corr <= float(r["delta"])**2 == .25**2
+    assert d == 1 or .25**2 < spectral_loss(d-1)[1]
+for i, sample in enumerate(("ECB_HKD", "H10_HKD", "ECB_GBP")):
+    chosen = [r for r in fixed if r["sample"] == sample and r["label"] == "100_log_bp"]
+    assert len(chosen) == 16
+    cols = ("d","width","low_loss","repair_loss","tree_ratio","low_ratio","repair_ratio")
+    items = [format(median(float(r[k]) for r in chosen), spec)
+             for k,spec in zip(cols, [".1f",",.1f"]+[".4f"]*5)]
+    assert tab("repair")[i][1:] == items, (tab("repair")[i], items)
+stress = next(r for r in fixed if key(r)==("ECB_HKD","2015","256","100_log_bp"))
+assert format(float(stress["low_price"]), ".4e") == "-6.9251e-05"
+assert format(float(stress["repaired_price"]), ".4e") == "5.6349e-05"
 shifts = rows('weighted_shifts')
 assert len(shifts) == 12 and sum(int(r["shifts"]) for r in shifts) == 480
 assert all(float(r["best_kappa"]) <= float(r["flat_kappa"])+1e-12 for r in shifts)
@@ -87,4 +140,4 @@ cited=set(v for block in re.findall(r'\\cite(?:\[[^\]]*\])?\{([^}]+)\}',tex) for
 assert set(bib)==cited and len(set(bib))==len(bib)==30
 for fn in re.findall(r'\\includegraphics\[[^\]]+\]\{([^}]+)\}',tex):
     assert (root/fn).stat().st_size>10000
-print('Five manuscript tables, selected prose, 30 references and experiment counts verified.')
+print('Six manuscript tables, selected prose, 30 references and experiment counts verified.')
