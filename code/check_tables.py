@@ -1,4 +1,4 @@
-"""Check the six printed tables, selected prose figures and source completeness."""
+"""Check the nine printed tables, selected prose figures and source completeness."""
 from pathlib import Path
 import csv
 import math
@@ -133,11 +133,116 @@ for i,(a,b,rho) in enumerate([(2,3,.5),(3,3,.875),(5,7,.5),(7,7,.5)]):
     cells += [format(float(r[k]),".4f") for k in ("flat_kappa","unshifted_kappa","best_kappa")]
     cells += [r["best_rank_1"], r["best_rank_2"]]
     assert tab("weights")[i] == cells
+# Midpoint results. Reconstruct cuts and bounds from basic inputs only.
+strips = rows('strip_small')
+assert len(strips)==498
+assert {(int(r["n"]),float(r["q"]),int(r["d"]),int(r["D"])) for r in strips} == {
+    (n,q,d,D) for n in range(2,14) for q in (1/256,1/16,1/4)
+    for d in range(1,n//2+2) for D in range(d,n//2+2)}
+for r in strips:
+    n, d, D = (int(r[k]) for k in ('n','d','D'))
+    x = (1-2*float(r['q']))**2
+    unit = range(n//2+1)
+    omitted = sum(x**(i+j) for i in unit for j in unit
+                  if i != j and max(i,j)>=d and not (j==0 and i<D))
+    loss2 = 2*omitted / sum(x**i for i in unit)**2
+    assert abs(float(r["even_loss"])**2-loss2) < 1e-13
+    if n%2:
+        assert float(r["loss"])**2 <= (1+x)*loss2 + 1e-12
+    else:
+        assert abs(float(r["loss"])**2-loss2) < 1e-12
+    assert int(r["rank_u"]) <= (1+n%2)*(d*d+D-d)
+    assert int(r["rank_v"]) <= (1+n%2)*(2+(d<D))
+    assert float(r["kappa"]) <= 1+2e-13
+    assert max(float(r[k]) for k in ('early_gap','terminal_gap')) < 3e-16
+
+paths = rows('midpoint_path')
+assert len(paths)==15
+for row in paths:
+    d, D, n = (int(row[k]) for k in ('d','D','n'))
+    delta, q, bias, strip = (float(row[k]) for k in ('delta','q','bias','strip_bias'))
+    lam, t = -math.log1p(-2*q), math.log(2/delta)
+    limit = math.exp(-t)/math.sqrt(math.pi*t)-math.erfc(math.sqrt(t))
+    assert abs(float(row['limit'])-limit) < 2e-15
+    assert q == n**(-.25) and d == math.ceil(2*t/(4*q*(1-q)))
+    assert D == max(d, math.ceil(2*math.log(1/q)/lam))
+    assert 0 <= strip <= bias <= 1/math.expm1(lam*d)
+    assert strip <= 1/math.expm1(lam*D)
+    assert abs(float(row['strip_cap'])-1/math.expm1(lam*D)) < 1e-14
+    assert abs(float(row['gaussian'])-math.erf(.1*math.sqrt(q))) < 1e-15
+primary = [r for r in paths if float(r['delta'])==.25]
+assert len(tab("mid")) == len(primary) == 5
+for i,r in enumerate(primary):
+    tree = abs(float(r["tree"])/float(r["gaussian"])-1)
+    values = (tree, float(r['bias']), float(r['strip_bias']))
+    assert tab("mid")[i] == [format(int(r["n"]),","),r["d"],r["D"]]+[
+        format(100*x,".6f") for x in values]
+assert format(100*float(primary[0]['limit']),".6f") in tex
+
+midfx, stressmid = rows("midpoint_fx"), rows("midpoint_unequal")
+assert len(midfx)==240 and len(stressmid)==200
+original = {(r['sample'], r['year']): r for r in rows("atg_monitor")}
+basecut = {(r['sample'],r['year']):r['d'] for r in fixed}
+assert {(r['sample'],r['year'],float(r['z'])) for r in midfx} == {
+    (s,y,z) for s,y in original for z in (-1,-.5,0,.5,1)}
+for row in midfx+stressmid:
+    n, d, D = (int(row[k]) for k in ('n','d','D'))
+    q, v, u, z, k, tol = (float(row[key]) for key in ('q','v1','v2','z','k','tol'))
+    a = n//2
+    w = math.sqrt(a/n*(v*v+u*u-2*(1-2*q)*v*u))
+    assert abs(w*z-k)<1e-14 and tol==.0001
+    def call(z):
+        return (math.erfc((z-w/2)/math.sqrt(2))-
+                math.exp(z*w)*math.erfc((z+w/2)/math.sqrt(2)))/2
+    bench = float(row['benchmark'])
+    assert 0 < bench and abs(bench-call(z)) < 1e-14
+    scale = math.sqrt(v*u*q*a/n)*math.exp(a*(u*u+v*v)/(4*n))
+    req = math.log1p(math.exp(w/2)*scale/(tol*call(1)))/(-math.log1p(-2*q))
+    assert D==min(a+1,max(d,math.ceil(req)))
+    cap = 0 if D>a else math.exp(k/2)*scale/bench/math.expm1(-D*math.log1p(-2*q))
+    assert abs(cap-float(row["certificate"]))<1e-13 and cap <= tol
+    for col, ref in (('base','tree'),('strip','tree'),('tree','benchmark')):
+        gap = abs(float(row[col])-float(row[ref]))/bench
+        assert gap == float(row[col+'_error'])
+    assert abs(float(row['strip'])-float(row['tree'])) <= bench*cap+2e-14
+    if row['sample']!="synthetic":
+        ind = (row['sample'],row['year'])
+        assert all(row[k]==original[ind][k] for k in ("q","v1","v2","n"))
+        assert row["d"]==basecut[ind] and float(row["loss"]) <= .25
+        if z==0:
+            assert abs(float(row['tree'])-float(original[ind]['original'])) < 1e-13
+assert max(float(r['strip_error']) for r in stressmid) < 3.78e-8
+worst = max(stressmid, key=lambda r:float(r['base_error']))
+assert float(worst['base'])<float(worst['tree']) and format(float(worst['base_error']),'.7f') in tex
+for i,sample in enumerate(('ECB_HKD','H10_HKD','ECB_GBP')):
+    data = [r for r in midfx if r["sample"]==sample]
+    cols = [format(median(int(r[k]) for r in data),'.1f') for k in ('d','D')]
+    cols += [str(sum(int(r['D'])==129 and float(r['z'])==0 for r in data))]
+    cols += [format(max(float(r[k]) for r in data),'.6f') for k in ('tree_error','base_error')]
+    m,e = format(max(float(r["strip_error"]) for r in data),'.2e').split('e')
+    cols += [r'\('+m+r'\times10^{'+str(int(e))+r'}\)']
+    assert tab('midfx')[i][1:] == cols, (tab('midfx')[i],cols)
+case = max(midfx,key=lambda r:float(r["base_error"]))
+assert (case['sample'],case['year'],float(case['z']))==("ECB_HKD","2015",1)
+assert all(format(float(case[k]),'.8f') in tex for k in ('tree','base','benchmark'))
+assert format(100*float(case['tree_error']),'.2f') in tex
+cost = rows("query_cost")
+assert [r['method'] for r in cost]==['time','swap','square','repaired','strip','shared']
+units = 33**2
+sizes = [units,units,225*units,227*units,245*units+33,33*15+2*units+33]
+for i,r in enumerate(cost):
+    assert (int(r['n']),float(r['q']),int(r['d']),int(r['queries']))==(64,.08,15,1296)
+    assert int(r["payload_bytes"]) == 8*sizes[i]
+    assert int(r["width"]) == (1,1,225,225,243,243)[i] and float(r['median_ms'])>0
+    assert tab("cost")[i][1:] == [r["width"],format(int(r['payload_bytes']),","),
+                                 format(float(r['median_ms']),'.4f'),format(float(r['max_error']),'.6f')]
+assert abs(float(cost[-1]['max_error'])-float(cost[-2]['max_error']))<2e-14
+assert len(re.findall(r'\\label\{tab:',tex))==9
 lean_data = json.loads((root/'results/lean_check.json').read_text(encoding='utf-8'))
 assert str(lean_data['named_theorems']) + ' named theorems' in tex
 bib=re.findall(r'\\bibitem\{(\w+)\}',tex)
 cited=set(v for block in re.findall(r'\\cite(?:\[[^\]]*\])?\{([^}]+)\}',tex) for v in block.split(','))
-assert set(bib)==cited and len(set(bib))==len(bib)==30
+assert set(bib)==cited and len(set(bib))==len(bib)==37
 for fn in re.findall(r'\\includegraphics\[[^\]]+\]\{([^}]+)\}',tex):
     assert (root/fn).stat().st_size>10000
-print('Six manuscript tables, selected prose, 30 references and experiment counts verified.')
+print('Nine manuscript tables, selected prose, 37 references and experiment counts verified.')

@@ -2,11 +2,11 @@
 
 *Pricing error and the cost of preserving two-date information*
 
-[IsIllusion](https://github.com/IsIllusion) · Working paper · 24 December 2026 · Version 1.2.0
+[IsIllusion](https://github.com/IsIllusion) · Working paper · 24 December 2026 · Version 1.3.0
 
 [**Read the paper (PDF)**](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf) · [LaTeX](paper.tex) · [中文研究摘要](研究发现.md) · [Lean proofs](formal/README.md) · [How to cite](#how-to-cite) · [Reproduce the experiments](#reproduction) · [MITNC-1.0](LICENSE)
 
-How fine must a four-branch tree be to price an exchange option accurately, and what rank does it take to preserve that price when a midpoint observation matters?
+A table can preserve **every terminal price** and still misprice the same exchange fixed halfway to maturity. We derive the residual bias, show how to protect the earlier fixing, and measure the rank cost of using one table for both dates. [Section 8](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf#page=12) contains the two main midpoint results. [Tables 6–8](output/pdf/Exchange_Options_near_Perfect_Correlation.pdf#page=19) test the construction and compare its computational cost.
 
 The two signs disagree with probability $q=(1-\rho)/2$ per step. Assume the individual total volatilities stay bounded above and away from zero, with $(v_1-v_2)^2=O(q)$ as $q\to0$. We require the same compressed table to track both the tree and the Gaussian benchmark, using the benchmark as the denominator for both comparisons.
 
@@ -15,29 +15,43 @@ The two signs disagree with probability $q=(1-\rho)/2$ per step. Assume the indi
 | Uniform on a fixed number of spread standard deviations around the forward | $nq\to\infty$ | $(1/q)^{\sqrt{2}+o(1)}$ |
 | One fixed positive log strike | $nq^3\to\infty$ | $(1/q)^{\sqrt{2}+o(1)}$ |
 
-The last column requires a fixed relative tolerance in the weighted two-date norm of equation (15), with a sum on two specified matrix cuts. With bounded cancellation the width has order $q^{-2}$ in both rows. Theorems 1 and 2 give the pricing conditions for this branch law, including other volatility gaps and moving strikes under the stated assumptions. Theorem 5 proves the joint result.
+The last column requires a fixed relative tolerance in the weighted two-date norm of equation (15), with a sum on two specified matrix cuts. With bounded cancellation the width has order $q^{-2}$ in both rows. Theorems 1 and 2 give the pricing conditions for this branch law, including other volatility gaps and moving strikes under the stated assumptions. Theorem 5 covers terminal prices under a two-date norm constraint. Theorem 7 adds the local midpoint curve to either row.
 
 ## How the two parts fit together
 
 * **Why terminal prices alone do not imply the bound.** For equal blocks, swapping the two blocks of one asset preserves every terminal expectation at rank one on the second cut. It also destroys the first-date correlation. At 256 steps the median swapped-to-original price ratio for an exchange fixed halfway through the tree was 30.45 in the 16 ECB USD/HKD calibrations.
-* **Where the lower bound enters.** Theorem 4 applies the [shared-label comparison](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf) and [exact crossing construction](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf) to the monitored count law. Either price criterion forces the effective spectral size of a half block to be asymptotic to $1/(4q)$. The excluded cut already has rank one.
+* **Where the lower bound enters.** Theorem 4 specialises [Pei’s weighted crossing estimate, (5)–(6)](https://peabrane.github.io/files/pei-2026-crossing-cancellation.pdf#page=7) using the [shared-label comparison](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf) and [exact crossing construction](https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf) to the monitored count law. Either price criterion forces the effective spectral size of a half block to be asymptotic to $1/(4q)$. The excluded cut already has rank one.
 * **Why the same width suffices.** Lemma 2 retains a square of leading modes and swaps only the residual. This restores every terminal price at a cost of at most two extra ranks on the second cut for equal blocks. Theorem 5 also handles an odd final step. The construction allows signed weights. A four-step counterexample in Section 7.1 explains the distinction from a tradable martingale model.
 
 [Table 5 and its 192 comparisons](results/repair_fx.csv) use annual historical covariance inputs. In the ECB USD/HKD sample, the median ratio at log strike 0.01 was 1.6187 on the tree, 0.9569 after truncation, and 1.6187 after correction. Agreement with the benchmark can conceal a compression error. All premiums are model outputs. The rank bounds concern this representation and give no lower bound on the runtime of European pricing.
 
 ![Three correlation paths and a comparison of two trees with the same covariance](figures/wing.png)
 
-Appendix B changes the branch law while keeping log covariance fixed. Appendix C gives the geometric reduction and Theorem 6 on growing cancellation budgets, using [Pei's flat construction](https://peabrane.github.io/files/crossing-cancellation.html). See [480 shift tests](results/weighted_shifts.csv) and Table 6. This working paper has not undergone external peer review.
+### Midpoint error and a finite remedy
 
-[Lean 4.24.0](formal/Exchange.lean) verifies 61 named results including finite price preservation for arbitrary signed residuals, the permuted loss identity and the spectral threshold equivalence. The full probability estimates and the ATG construction remain paper or external inputs. See [Appendix E and the verification guide](formal/README.md) and [GitHub Actions](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/actions/workflows/verify.yml).
+For $n=2a$, summing away the late counts leaves exactly the first $d$ modes of the paired early law. The terminal correction vanishes under this operation.
 
-Earlier snapshots remain available for [version 1.1.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/df60c6a5b738781653d5d00e9faf38c8fd2e3728) and [version 1.0.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/0b57b4f4ef8f00722ed94626e7069496f8290ebd).
+* **Theorem 6** gives the limiting equal-volatility ATM overpricing at scale $t=\lim(-\log\rho)d$. It equals $e^{-t}/\sqrt{\pi t}-\operatorname{erfc}(\sqrt t)$ for $0<t<\infty$. At the sufficient cutoff for a 25% monitoring tolerance it is **0.748925% of the tree premium**. The sign can reverse off the money. This is a statement about the specified construction.
+* **Theorem 7** retains degrees $d\le r<D$ with late degree zero. It costs at most $D-d$ additional first-cut terms and one additional crossed term beyond the old correction, for equal blocks. Equation (36) sets $D$ in advance for an interval of log strikes and unequal volatilities. [An implementation](code/midpoint.py) uses only input parameters and a Gaussian price.
+* **Corollary 3** requires the full early joint marginal in addition to the terminal totals. Contraction forces $2R\ge a+1$. On fixed-strike accurate grids the required width has order $n$ with or without a fixed cancellation cap.
+
+At 4,194,304 steps on $q=n^{-1/4}$ the [midpoint overpricing](results/midpoint_path.csv) falls from 0.639299% to 0.000568% of the original tree premium after the strip is added. In [240 calibrated midpoint prices](results/midpoint_fx.csv), the finite rule selects the full early marginal in all 32 USD/HKD source-years and in none of the 16 USD/GBP years. The denominator in that experiment is the Gaussian premium. Restoring the original price can leave a substantial tree error.
+
+### Which calculation needs the two cuts?
+
+If a factor must pair one early state and one later return, there are two ways to pair the four counts. One groups the paths by asset. The other links an early trigger to the other asset’s later return. A single cut needs order $s_n^2$ terms for the monitored law, where $s_n=\sum_{r=0}^{\lfloor n/2\rfloor}\rho^{2r}$. Mixing the cuts is necessary to improve that exponent. The improvement requires growing cancellation. If same-period factors are allowed, the exact independent-block formula has rank one. It was the fastest method in the [1,296-query comparison](results/query_cost.csv). The implemented strip uses the explicit bounded construction. The unrestricted exponent is an existence result.
+
+Appendix B changes the branch law while keeping log covariance fixed. Appendix C gives the geometric reduction and Theorem 8 on growing cancellation budgets, using [Pei's flat construction](https://peabrane.github.io/files/crossing-cancellation.html). See [480 shift tests](results/weighted_shifts.csv) and Table 9. This working paper has not undergone external peer review.
+
+[Lean 4.24.0](formal/Exchange.lean) verifies 74 named results including finite price preservation for arbitrary signed residuals, threshold layer summation, the masked spectral bound and contraction of separated terms. The full probability estimates and the ATG construction remain paper or external inputs. See [Appendix E and the verification guide](formal/README.md) and [GitHub Actions](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/actions/workflows/verify.yml).
+
+The [internal review and independent checks](review/v1.2.0/README.md) refer to the [previous version 1.2.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/204a3ac1ace4b448e1fb57871861ca9f44a0e977). Earlier snapshots remain available for [version 1.1.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/df60c6a5b738781653d5d00e9faf38c8fd2e3728) and [version 1.0.0](https://github.com/IsIllusion/exchange-options-near-perfect-correlation/tree/0b57b4f4ef8f00722ed94626e7069496f8290ebd).
 
 ## How to cite
 
 If you refer to the theorems, numerical methods or experimental results, please cite the paper. For replication, also record the Git commit you used.
 
-> IsIllusion (2026). *Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information*. Working paper, version 1.2.0, 24 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
+> IsIllusion (2026). *Exchange Options near Perfect Correlation: Pricing error and the cost of preserving two-date information*. Working paper, version 1.3.0, 24 December 2026. [GitHub](https://github.com/IsIllusion/exchange-options-near-perfect-correlation).
 
 [Download BibTeX](citation.bib) · [Citation File Format](CITATION.cff)
 
@@ -47,7 +61,7 @@ If you refer to the theorems, numerical methods or experimental results, please 
   title  = {Exchange Options near Perfect Correlation: Pricing Error and the Cost of Preserving Two-Date Information},
   year   = {2026},
   month  = dec,
-  note   = {Working paper, version 1.2.0, 24 December 2026},
+  note   = {Working paper, version 1.3.0, 24 December 2026},
   url    = {https://github.com/IsIllusion/exchange-options-near-perfect-correlation}
 }
 ```
@@ -64,6 +78,8 @@ If you refer to the theorems, numerical methods or experimental results, please 
 | Historical FX calibrations, 2010–2025 | [576 price comparisons](results/fx_prices.csv) · [Annual summaries](results/fx_summary.csv) |
 | Two-date law and terminal pricing | [55 small cases](results/atg_small.csv) · [144 annual grid checks](results/atg_fx.csv) · [48 interim claims](results/atg_monitor.csv) · [Table 4](results/atg_summary.csv) |
 | Terminal preservation under monitoring | [270 dense tests](results/repair_small.csv) · [192 calibrated prices](results/repair_fx.csv) · [Code](code/repair.py) |
+| Midpoint pricing | [15 paths and cutoffs](results/midpoint_path.csv) · [498 dense checks](results/strip_small.csv) · [200 unequal-volatility comparisons](results/midpoint_unequal.csv) · [240 FX comparisons](results/midpoint_fx.csv) |
+| Query cost | [Six implementations](code/query_cost.py) · [Numerical payloads, errors and timings](results/query_cost.csv) |
 | Machine-checked finite results | [Source](formal/Exchange.lean) · [Verification guide](formal/README.md) · [Axiom reports](results/lean_check.json) |
 | Independent numerical checks | [33 saddlepoint tests](results/saddle_audit.csv) · [Price and input checks](results/checks.json) |
 
@@ -81,10 +97,16 @@ python code/figures.py
 python code/atg.py
 python code/weighted.py
 python code/repair.py
+python code/midpoint.py
+python code/query_cost.py
 python code/check_tables.py
+python review/v1.2.0/check.py
+python review/v1.2.0/fx_audit.py
 ```
 
 Use Python without the optimisation flag so assertions remain active. After installation, the scripts run offline and write into the local results and figures directories. No random seeds or market subscriptions are required. The search logs are retained research records, independent of the numerical scripts.
+
+The last two scripts repeat the pre-revision checks without importing the main pricing code. The query benchmark compares each method with a full four-dimensional cumulative sum. By default it verifies the archived allocations and errors, prints fresh timings and leaves the snapshot intact. Use `python code/query_cost.py --record` only to replace the timing record. The times printed in Table 8 refer to the archived run.
 
 ### Verify the Lean proofs
 
@@ -133,8 +155,13 @@ Each source uses its own dates. No winsorisation, annual selection, missing-day 
 | atg_summary.csv | Table 4 with each statistic aggregated separately across years |
 | repair_small.csv | Both ranks, loss and maximum terminal discrepancy for every cutoff on the small grids, including odd horizons |
 | repair_fx.csv | Direct, truncated and corrected prices at 256 steps, the chosen width and both weighted errors for Table 5 |
+| midpoint_path.csv | Equal-volatility ATM error relative to the original tree before and after the strip, with the limiting bias |
+| midpoint_fx.csv | Midpoint errors relative to the Gaussian denominator, five standardised strikes, one sufficient cutoff per year |
+| midpoint_unequal.csv | Both signs of a volatility gap on even and odd grids, with the finite certificate |
+| strip_small.csv | Dense checks of both marginal sums, ranks, loss and budget for every pair of cutoffs |
+| query_cost.csv | Table 8, with logical array sizes, maximum digital errors and one host's batch timings |
 | weighted_shifts.csv | All 12 finite examples, including shifts, ranks and the before-projection average of the squared budget |
-| lean_check.json | Normalised proof-source digest and Lean dependencies for 61 named declarations |
+| lean_check.json | Normalised proof-source digest and Lean dependencies for 74 named declarations |
 | checks.json | Numerical comparisons and data checks |
 | search_queries.csv, source_lookups.csv | Discovery queries and locator attempts. See literature.md for the scope of the search. |
 

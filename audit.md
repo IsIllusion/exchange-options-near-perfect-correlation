@@ -11,7 +11,7 @@
 | Boundary multiplier, (13) | Supported by two derivations | The stated numerical constant requires the limiting \(G,\beta\), or must be interpreted along convergent subsequences. |
 | All moving strikes with \(k/w\to\infty\) | A cubic-only extension is false | Theorem 2(iv) supplies the corrected union of conditions. |
 | Same cubic rule for every covariance-matched tree | False | The rotation in Proposition 3 has the opposite fourth cumulant. |
-| Fourth-order approximation across the entire divergent region | False | Use the finite-\(r\) rate (36) or the rare-event construction in Appendix A.4. |
+| Fourth-order approximation across the entire divergent region | False | Use the finite-\(r\) rate (45) or the rare-event construction in Appendix A.4. |
 
 ## 2. Checks from the probability law
 
@@ -50,7 +50,7 @@ Keep \(A_n\) until after subtracting the two leading exponents. Replacing \(A_n\
 | Probability scale of a paying interval | \(1/(ts)\) | The relative error is controlled by \(ts/\sqrt{nq}=O(1/r)\). |
 | Leading price factor | \(\varphi(0)/(st^2)\) | A positive overshoot contributes one more inverse power of \(t\) than a digital. |
 
-The final additive \(o(1)\) in (34) is indispensable. For instance, the 256-step case on the first path in Table 1 has a negative log ratio despite the positive quartic term. A claim that the log ratio is equivalent to the quartic term even when that term vanishes is unsupported by the displayed error estimates.
+The final additive \(o(1)\) in (43) is indispensable. For instance, the 256-step case on the first path in Table 1 has a negative log ratio despite the positive quartic term. A claim that the log ratio is equivalent to the quartic term even when that term vanishes is unsupported by the displayed error estimates.
 
 ### The transform route
 
@@ -70,7 +70,7 @@ Appendix A.6 expands the cosines directly and invokes a precise-deviation theore
 | A correct positive local strike certifies the curve | \(q=1/(2n),h=0\) | At \(z=0\) the limiting ratio is 0.710272. At 0.5 it is 0.983922 and at 0.6 it is 1.048587. Continuity proves a matched strike. The general existence argument is Corollary 1. |
 | \(nq\to\infty\) suffices for a fixed positive strike | \(q=n^{-1/2},h=g\sqrt q\) | \(nq\to\infty\) while \(nq^3\to0\). The finite-\(r\) proof gives a strictly positive log-rate gap. |
 | A finite nonzero limit of \(nq^3\) is adequate | \(k=g=0.4,h=0,q=(8n)^{-1/3}\) | \(\mathcal R_n\to e^{1/3}\). At 262,144 steps the ratio is 1.37626 when the strike is on the grid. |
-| Every moving distant strike obeys the cubic test | \(h=0,q=n^{-2}\), equation (38) with \(a=1\) | \(\Lambda\to\infty\) and \(\mathcal R_n\to1\). Varying \(a>0\) selects any positive limit. |
+| Every moving distant strike obeys the cubic test | \(h=0,q=n^{-2}\), equation (47) with \(a=1\) | \(\Lambda\to\infty\) and \(\mathcal R_n\to1\). Varying \(a>0\) selects any positive limit. |
 | The same necessity holds for every vanishing \(w\) | \(g=1,h=n^{-1/8},q=1/n\) | \(w\to0\) but \(h^2/q\to\infty\). Proposition 2 gives convergence at fixed \(k>0\) despite \(nq^3\to0\). |
 | Exact matching of covariance preserves the rule | \(q=n^{-2/5},h=0\), different branch factors | Same log covariance and forward means. One ratio diverges, the other tends to one. The finite jump support and every marginal distribution are not held fixed. |
 | The cubic criterion also applies to an in-the-money price | Any balanced \(q\to0\), fixed \(k<0\) | The intrinsic limit \(1-e^k>0\) forces relative accuracy. Apply the right-tail result to reversed time value only. |
@@ -115,7 +115,7 @@ The independent count recursion in [code/atg.py](code/atg.py) checks all termina
 
 * Pei's flat result gives a sum-of-norms cap. It implies the required root-sum-square cap in the correct direction. The transfer uses the exact flat equality at the padding stage, before discarding any output labels. If the target is only approximate there, restricting the sum could inflate the budget.
 * Each cyclic shift acts on both copies of a label, independently for the two alphabets. The source first sums the squared branch norms over all output coordinates, checks the mean identity, and only then projects. A zero shift can violate the desired ratio. The [shift tests](results/weighted_shifts.csv) give explicit counterexamples to relying on that particular shift.
-* In (42), the reciprocal scale is used only after proving \(4s_n<n\). In that range the geometric bounds imply \(8q_ns_n>1\). The proof does not replace a capped geometric sum by its infinite sum near the boundary.
+* In (51), the reciprocal scale is used only after proving \(4s_n<n\). In that range the geometric bounds imply \(8q_ns_n>1\). The proof does not replace a capped geometric sum by its infinite sum near the boundary.
 * The moving-strike reduction is conditional on four analytic inputs. The lower and upper log-width arguments are conditional on the stated comparison and construction bounds. The [proof guide](formal/README.md) distinguishes these inputs from the finite checks, the unconditional sequence comparison and the exact first-date moment bound.
 
 ## 9. Can the same representation pass both tests?
@@ -129,3 +129,20 @@ Equation (3) uses a common Gaussian denominator for both price comparisons. If t
 * This last property does not imply nonnegativity in count coordinates. For four steps, \(q=1/4,\ d=2\), the corrected mass at \((0,1,2,1)\) is \(-7/1024\). No claim of stepwise martingale consistency follows.
 
 The [dense tests](results/repair_small.csv) exercise every cutoff for 270 combinations. The [annual calculations](results/repair_fx.csv) choose a 25% two-date tolerance and compute 192 terminal comparisons at 256 steps. Signed truncation gives eight negative calls. The 2015 ECB USD/HKD case at log strike 0.01 is also summed directly without a Fourier transform. The aggregate tests cannot distinguish two tensors with the same terminal sums. That is why the dense checks use the full four-axis representation.
+
+## 10. Price sensitivity at the first fixing
+
+The [original internal report](review/v1.2.0/README.md) and [calculation](review/v1.2.0/midpoint.md) remain tied to the reviewed commit. Sections 8 and 11 and Appendix D.6 of version 1.3.0 incorporate the midpoint test and add an unequal-volatility bound that uses both threshold vectors.
+
+| Potential gap | Check and scope |
+|---|---|
+| Exact terminal restoration also restores the earlier price | The late degrees in a swapped entry are \(s,r\). Both must be zero to survive, and that entry belongs to the retained square. The entire swapped residual vanishes under early marginalisation. |
+| Sign of the omitted terms | With equal multipliers and zero log strike, the coefficient of the minimum is a square. The call has the opposite sign on nonzero modes. Its omitted tail therefore gives overpricing. For four steps and \(d=2\), choosing \(k=2v/\sqrt n\) instead gives a product of opposite signs on the overlap, hence a strictly negative error. |
+| Exchanging a limit with a moving cutoff | Transform convergence is pointwise, including the constant moment. Polynomial approximation on the compactified interval gives weak convergence. The limit has no mass at the compactifying endpoint or either bracketing threshold. For necessity at small cutoffs a fixed positive tail suffices. |
+| Applying the ATM sign at unequal volatilities | Integrating the product of the two threshold columns gives the signed coefficient. Cauchy over degree and level introduces \(e^{k/2}\) by change of variable. The second moment bound is evaluated only under the uncompressed positive law. The denominator in (36) is Gaussian, using effective midpoint volatility. |
+| Loss or cancellation hidden by the strip | The strip has first-two-axis support disjoint from the square and the new residual. Each component of the original factorisation is extended by zero. The extra energy is the same in the denominator and numerator of the squared cancellation ratio. After an odd step the sign proof applies to the explicit construction. |
+| A marginal exactness claim mistaken for a joint law | After summing over the late indices each separated product has early rank at most one. Full early accuracy forces \(2R\ge a+1\). The digital benchmark still sees two-period error even when the early and terminal distributions are exact. |
+
+The [dense tests](results/strip_small.csv) use every cutoff pair on 498 small instances. There are [15 equal-volatility path calculations](results/midpoint_path.csv), [200 unequal-volatility tests](results/midpoint_unequal.csv) and [240 historical-input comparisons](results/midpoint_fx.csv). The [six implementations](code/query_cost.py) are checked against direct four-dimensional cumulative sums on all 1,296 digital queries. Logical float64 payloads allow identical arrays to be shared. They exclude working memory. Timings are a single local measurement, and are excluded from numerical pass criteria.
+
+The [Lean crosswalk](formal/README.md) states the hypotheses for each finite reduction. The analytic limits and geometric inputs are outside Lean. Neither the tests nor the lower bound imply that the specific sufficient cutoff is optimal.

@@ -1071,6 +1071,170 @@ theorem monitoring_call (q t : R) (n : Nat) (hq : 0 ≤ q) (hr : 2*q ≤ 1)
   exact le_trans h (OrderedRing.mul_le_mul_of_nonneg_left (monitoring_bound q t n hq hr)
     (power_facts (2:R) (n+1) (by grind)).1)
 end Transfer
+
+/-- Finite identities for monitored exchange prices. -/
+theorem total_sub {α : Type} (xs : List α) (f g : α → R) :
+    total xs (fun i => f i - g i) = total xs f - total xs g := by
+  induction xs with
+  | nil => simp only [total]; grind
+  | cons i xs ih => simp only [total, ih]; grind
+
+theorem total_right {α : Type} (xs : List α) (f : α → R) (c : R) :
+    total xs (fun i => f i * c) = total xs f * c := by
+  induction xs with
+  | nil => simp only [total, Semiring.zero_mul]
+  | cons i xs ih => simp only [total, ih]; grind
+
+theorem outer_sum {α β : Type} (xs : List α) (ys : List β) (f : α → R) (g : β → R) :
+    total xs (fun i => total ys (fun j => f i * g j)) = total xs f * total ys g := by
+  simp only [total_scale, total_right]
+
+/-- Holding the two early indices fixed, the swapped products agree after
+    summing out the late counts. The third term covers the added strip. -/
+theorem early_residual {α : Type} (xs : List α) (p q h k g m : α → R)
+    (hp : total xs p = total xs h) (hq : total xs q = total xs k)
+    (hg : total xs g = 0) :
+    total xs (fun j => total xs (fun v =>
+      q j * p v - k j * h v - m j * g v)) = 0 := by
+  simp only [total_sub, outer_sum, hp, hq, hg]
+  grind
+
+/-- The original square and added modes have the requested marginal.
+    Here a is the old entry, b its increment, p and m have unit mass. -/
+theorem strip_marginal {α : Type} (xs : List α) (p m : α → α → R) (a b : R)
+    (hp : total xs (fun j => total xs (p j)) = 1)
+    (hm : total xs (fun j => total xs (m j)) = 1) :
+    total xs (fun j => total xs (fun v => a * p j v + b * m j v)) = a + b := by
+  simp only [total_add, total_scale, hp, hm, Semiring.mul_one]
+
+/-- One threshold layer of the minimum. A centred column w absorbs
+    the binomial weight. The same formula applies to distinct strikes. -/
+theorem threshold_layer {α : Type} (xs : List α) (w f g h : α → R)
+    (hw : total xs w = 0) :
+    total xs (fun i => total xs (fun u =>
+      f i * w u - g i * h u)) = -(total xs g * total xs h) := by
+  simp only [total_sub, outer_sum, hw]
+  grind
+
+/-- Specialising to identical threshold vectors yields a square. -/
+theorem threshold_square {α : Type} (xs : List α) (w f g : α → R)
+    (hw : total xs w = 0) :
+    total xs (fun i => total xs (fun u =>
+      f i * w u - g i * g u)) = -(total xs g)^2 := by
+  rw [threshold_layer xs w f g g hw]
+  grind
+
+/-- Numerator of the Laplace transform. w and z denote the exponential
+    factors at the base and the comparison arguments. -/
+theorem spectral_increment {α : Type} (xs : List α) (b w z : α → R) :
+    total xs (fun r => b r * (1-z r*w r)) -
+      total xs (fun r => b r * (1-z r)) =
+    total xs (fun r => b r * (1-w r)*z r) := by
+  rw [← total_sub]
+  apply congrArg (total xs)
+  funext r
+  grind
+
+/-- A family of separated factors remains separated when late indices
+    are summed out. Swapping the roles of the two late lists covers the
+    second cut. The cardinality of the factor list has not changed. -/
+theorem contract_factors {α β γ : Type} (labels : List α) (js : List β) (vs : List γ)
+    (f : α → β → R) (g : α → γ → R) :
+    total js (fun j => total vs (fun v =>
+      total labels (fun r => f r j * g r v))) =
+    total labels (fun r => total js (f r) * total vs (g r)) := by
+  induction labels with
+  | nil => simp only [total, total_zero]
+  | cons i labels ih =>
+    simp only [total, total_add, outer_sum, ih]
+
+/-- Sum over all threshold intervals of a finite payoff.
+    The hypothesis expresses min(x,y) as a weighted layer sum.
+    w absorbs the count mass and the centred Krawtchouk column. -/
+theorem exchange_layers {α β : Type} (xs : List α) (zs : List β)
+    (w m : α → R) (p : α → α → R) (gap : β → R) (l h : β → α → R)
+    (hw : total xs w = 0)
+    (rep : ∀ i u, p i u = m i - total zs (fun z => gap z * (l z i * h z u))) :
+    total xs (fun i => total xs (fun u => w i * (w u * p i u))) =
+    0 - total zs (fun z => gap z *
+      (total xs (fun i => w i*l z i) * total xs (fun u => w u*h z u))) := by
+  have point : ∀ i u, w i * (w u * p i u) =
+      w i*m i*w u - total zs (fun z => gap z * (w i*l z i * (w u*h z u))) := by
+    intro i u
+    rw [rep]
+    have sub : total zs (fun z => gap z * (w i*l z i * (w u*h z u))) =
+        (w i*w u)*total zs (fun z => gap z * (l z i * h z u)) := by
+      rw [← total_scale]
+      apply congrArg (total zs)
+      funext z
+      grind
+    rw [sub]
+    grind
+  have reorder : ∀ i, total xs (fun u =>
+      total zs (fun z => gap z * (w i*l z i * (w u*h z u)))) =
+      total zs (fun z => gap z * (w i*l z i * total xs (fun u => w u*h z u))) := by
+    intro i
+    rw [total_swap xs zs (fun u z => gap z * (w i*l z i * (w u*h z u)))]
+    simp only [total_scale]
+  simp only [point, total_sub, outer_sum, hw, Semiring.mul_zero, reorder]
+  rw [total_swap xs zs (fun i z => gap z * (w i*l z i * total xs (fun u => w u*h z u)))]
+  simp only [total_scale, total_right]
+
+section MidpointBounds
+variable [LE R] [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R]
+
+/-- The bound against the entire untruncated call. w is the full
+    exponential weight, z is w on omitted degrees and zero elsewhere. -/
+theorem masked_tail {α : Type} (xs : List α) (b w z : α → R) (c : R)
+    (hc : 0 ≤ c) (hb : ∀ r, 0 ≤ b r)
+    (hw : ∀ r, 0 ≤ w r ∧ w r ≤ 1)
+    (mask : ∀ r, z r = 0 ∨ (z r = w r ∧ w r ≤ c)) :
+    0 ≤ total xs (fun r => b r*z r) ∧
+    (1-c)*total xs (fun r => b r*z r) ≤ c*total xs (fun r => b r*(1-w r)) := by
+  induction xs with
+  | nil => simp only [total, Semiring.mul_zero]; exact ⟨le_refl _, le_refl _⟩
+  | cons i xs ih =>
+    have h : 0 ≤ b i * z i ∧ (1-c)*(b i*z i) ≤ c*(b i*(1-w i)) := by
+      have bi := hb i
+      have wi := hw i
+      rcases mask i with hz | ⟨hz, cap⟩
+      · have aux := OrderedRing.mul_nonneg hc
+          (OrderedRing.mul_nonneg bi (show 0 ≤ 1-w i by grind))
+        rw [hz, Semiring.mul_zero, Semiring.mul_zero]
+        exact ⟨le_refl _, aux⟩
+      · have aux := OrderedRing.mul_le_mul_of_nonneg_left cap bi
+        have pos := OrderedRing.mul_nonneg bi wi.1
+        rw [hz]
+        exact ⟨pos, by grind⟩
+    simp only [total]
+    grind
+
+/-- A projected entry at a single pair of counts may be signed. Even
+    so, the finite error is nonnegative at an equal-volatility ATM fixing
+    because every layer in each omitted coefficient is a square. -/
+theorem layered_tail_nonneg {α β : Type} (rs : List α) (zs : List β)
+    (weight : α → R) (gap : β → R) (layer : α → β → R)
+    (hw : ∀ r, 0 ≤ weight r) (hg : ∀ z, 0 ≤ gap z) :
+    0 ≤ total rs (fun r => weight r * total zs (fun z => gap z*(layer r z)^2)) := by
+  apply total_positive
+  intro r
+  apply OrderedRing.mul_nonneg (hw r)
+  apply total_positive
+  intro z
+  exact OrderedRing.mul_nonneg (hg z) (OrderedRing.sq_nonneg (a := layer r z))
+
+/-- Finite weighted threshold layers give the mixed-strike certificate.
+    The square roots of the layer sizes and the spectral weights have
+    been absorbed into f and g. -/
+theorem mixed_tail {α : Type} (xs : List α) (f g : α → R) (A B : R)
+    (hf : total xs (fun i => f i^2) ≤ A)
+    (hg : total xs (fun i => g i^2) ≤ B) :
+    (total xs (fun i => f i*g i))^2 ≤ A*B := by
+  have ha := le_trans (sum_squares xs f) hf
+  exact le_trans (cauchy xs f g) (le_trans
+    (OrderedRing.mul_le_mul_of_nonneg_right hf (sum_squares xs g))
+    (OrderedRing.mul_le_mul_of_nonneg_left hg ha))
+end MidpointBounds
 end Exchange
 
 #print axioms Exchange.total_zero
@@ -1134,3 +1298,16 @@ end Exchange
 #print axioms Exchange.mass_one
 #print axioms Exchange.finite_price_bound
 #print axioms Exchange.monitoring_call
+#print axioms Exchange.total_sub
+#print axioms Exchange.total_right
+#print axioms Exchange.outer_sum
+#print axioms Exchange.early_residual
+#print axioms Exchange.strip_marginal
+#print axioms Exchange.threshold_layer
+#print axioms Exchange.threshold_square
+#print axioms Exchange.spectral_increment
+#print axioms Exchange.contract_factors
+#print axioms Exchange.exchange_layers
+#print axioms Exchange.masked_tail
+#print axioms Exchange.layered_tail_nonneg
+#print axioms Exchange.mixed_tail
